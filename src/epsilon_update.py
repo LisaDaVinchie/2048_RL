@@ -1,5 +1,7 @@
-import math
 from pathlib import Path
+
+import math
+
 from utils.import_params_json import load_config
 
 class exponential():

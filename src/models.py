@@ -1,8 +1,10 @@
+from typing import Tuple
+from pathlib import Path
+
 import torch as th
 from torch import nn
 from torch.nn import functional as F
-from typing import Tuple
-from pathlib import Path
+
 from utils.import_params_json import load_config
 
 def get_representation_kind(params_path: Path, representation_kind: str = None) -> str:

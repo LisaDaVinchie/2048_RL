@@ -1,10 +1,12 @@
-import numpy as np
 from collections import deque
 import random
-import torch as th
-import torch.nn as nn
 import copy
 from pathlib import Path
+
+import numpy as np
+import torch as th
+from torch import nn
+
 from utils.import_params_json import load_config
 from epsilon_update import exponential, multiply
 

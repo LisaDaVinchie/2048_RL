@@ -1,5 +1,6 @@
-import numpy as np
 import random
+
+import numpy as np
 
 class Game2048_env:
     def __init__(self, size: int=4, n_channels: int = 12):

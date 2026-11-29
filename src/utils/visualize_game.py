@@ -1,19 +1,22 @@
+"""CLI game visualization tool"""
+
+SEPARATOR = "------------------------------------"
 
 def print_grid(grid):
     print("\n")
-    print("------------------------------------")
+    print(SEPARATOR)
     for row in grid:
         print("\t".join(map(str, row)))
-    print("------------------------------------")
+    print(SEPARATOR)
     print("\n")
 
 def save_grid_to_file(grid, file_path):
-    with open(file_path, 'a') as f:
+    with open(file_path, 'a', encoding='utf-8') as f:
         f.write("\n")
-        f.write("------------------------------------")
+        f.write(SEPARATOR)
         for row in grid:
             f.write("\n")
             f.write(" ".join(map(str, row)))
-        
-        f.write("\n------------------------------------")
+
+        f.write("\n" + SEPARATOR)
         f.write("\n")

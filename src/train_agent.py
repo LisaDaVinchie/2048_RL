@@ -1,9 +1,10 @@
-import torch as th
-import numpy as np
 import argparse
 from pathlib import Path
 import json
 from time import time
+
+import torch as th
+import numpy as np
 
 from utils.import_params_json import load_config
 # from utils.visualize_game import print_grid # Optionally print the grid
