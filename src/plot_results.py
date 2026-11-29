@@ -1,20 +1,26 @@
-import matplotlib.pyplot as plt
-from pathlib import Path
-import numpy as np
-import json
+"""Plot the game scores"""
+
 import argparse
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+
 from utils.read_results import find_latest_file
+from utils.import_params_json import read_json
 
 # Parse the arguments
 parser = argparse.ArgumentParser(description="Plot the results")
-parser.add_argument('--paths', type = Path, required=True, help = "Path to the JSON file containing the paths.")
+parser.add_argument(
+    '--paths', type = Path, required=True,
+    help = "Path to the JSON file containing the paths."
+)
 args = parser.parse_args()
 paths_file_path = args.paths
 
 # Load the paths
-with open(paths_file_path) as f:
-    paths = json.load(f)
-    
+paths = read_json(paths_file_path)
+
 final_result_basename = Path(paths["final_result_basename"])
 result_file_ext = paths["result_file_ext"]
 figure_basename = Path(paths["figure_basename"])
@@ -30,7 +36,7 @@ else:
 print(f"Reading data from: {file_path}")
 # final_scores, max_values, epsilons, loss, useless_moves = read_data(file_path)
 
-with open(file_path, "r") as f:
+with open(file_path, "r", encoding='utf-8') as f:
     lines = f.readlines()
 
 # Extract the values after each section header
