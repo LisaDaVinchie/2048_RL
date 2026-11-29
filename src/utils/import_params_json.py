@@ -1,6 +1,14 @@
 import json
 
-def load_config(json_file, categories=None):
+def read_json(json_file: str):
+    # Load the JSON file
+    with open(json_file, 'r', encoding='utf-8') as file:
+        config = json.load(file)
+    
+    return config
+
+
+def load_config(json_file: str, categories: list=None):
     """
     Loads a JSON file and returns a dictionary of the specified categories.
     
@@ -11,10 +19,7 @@ def load_config(json_file, categories=None):
     Returns:
         dict: A dictionary containing the loaded variables.
     """
-    # Load the JSON file
-    with open(json_file, 'r') as file:
-        config = json.load(file)
-
+    config = read_json(json_file, encoding)
     # If categories are specified, only load those
     if categories:
         result = {}
