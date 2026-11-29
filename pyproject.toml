@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools >= 77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "2048-rl"
+description = "A TD-Learning based reinforcement Learning agent playing 2048"
+requires-python = ">=3.10"
+dynamic = ["version"]
+
+authors = [
+    {name = "Lisa Da Vinchie", email = "lisadavinchie@gmail.com"},
+]
+
+dependencies = [
+    "numpy",
+    "torch",
+    "torchvision",
+    "matplotlib"
+]
+
+[project.optional-dependencies]
+dev = [
+    "pylint",
+    "pytest",
+    "pipdeptree"
+]
+
+all = ["2048-rl[dev]"]
