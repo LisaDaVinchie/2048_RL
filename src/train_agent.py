@@ -42,6 +42,18 @@ def build_optimizer(learning_rate: float, optimizer_kind: str, model: th.nn.Modu
 
     raise ValueError("Invalid optimizer kind")
 
+def build_representation(representation_kind: str, n_channels: int):
+    if representation_kind == "raw":
+        return lambda x: x
+
+    if representation_kind == "log2":
+        return lambda x: to_log2(x, n_channels)
+
+    if representation_kind == "one_hot":
+        return lambda x: to_one_hot(x, n_channels)
+
+    raise ValueError("Invalid representation kind")
+
 if __name__ == '__main__':
     start_time = time()
 
@@ -96,17 +108,7 @@ if __name__ == '__main__':
     game_env = Game2048_env(size=agent.grid_size)
     print("Game environment initialised\n", flush=True)
 
-    if representation_kind == "raw":
-        encode_function = lambda x: x
-        decode_function = lambda x: x
-    elif representation_kind == "log2":
-        encode_function = lambda x: to_log2(x, n_channels)
-        decode_function = lambda x: from_log2(x, n_channels)
-    elif representation_kind == "one_hot":
-        encode_function = lambda x: to_one_hot(x, n_channels)
-        decode_function = lambda x: from_one_hot(x)
-    else:
-        raise ValueError("Invalid representation kind")
+    encode_function = build_representation(representation_kind, n_channels)
 
     final_scores = []
     max_value_reached = []
@@ -206,7 +208,7 @@ if __name__ == '__main__':
     i = 0
 
     # Save the final scores to a file
-    with open(final_score_path, 'w') as f:
+    with open(final_score_path, 'w', encoding='utf-8') as f:
         f.write('Time taken [s]: ')
         f.write(str(elapsed_time))
         f.write('\n\n')
