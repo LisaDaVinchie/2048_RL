@@ -2,6 +2,7 @@
 
 from typing import Tuple
 from pathlib import Path
+from abc import abstractmethod
 
 import torch as th
 from torch import nn
@@ -14,6 +15,35 @@ def get_representation_kind(params_path: Path, representation_kind: str = None) 
         return representation_kind
     config: dict = load_config(params_path, ["training"]).get("training", {})
     return config.get("representation_kind", "log2")
+
+class BaseModel(nn.Module):
+    def __init__(
+        self,
+        params_path: Path,
+        grid_size: int = None,
+        action_size: int = None,
+        n_channels: int = None,
+        middle_channels: Tuple[int, int, int, int] = None,
+        kernel_sizes: Tuple[int, int, int] = None,
+        padding: Tuple[int, int, int] = None,
+        representation_kind: str = None    
+    ):
+        super().__init__()
+
+        model_params = load_config(params_path, ["agent"]).get("agent", {})
+        self.grid_size = grid_size if grid_size is not None else model_params.get("grid_size", 4)
+        self.action_size = action_size if action_size is not None else model_params.get("action_size", 4)
+        self.n_channels = n_channels if n_channels is not None else model_params.get("n_channels", 11)
+
+        model_params = load_config(params_path, ["CNN_model"]).get("CNN_model", {})
+        self.middle_channels = middle_channels if middle_channels is not None else model_params.get("middle_channels", (16, 32, 64, 128))
+        self.kernel_sizes = kernel_sizes if kernel_sizes is not None else model_params.get("kernel_sizes", (2, 2, 2))
+        self.padding = padding if padding is not None else model_params.get("padding", (1, 1, 1))
+        self.representation_kind = get_representation_kind(params_path, representation_kind)
+
+    @abstractmethod
+    def forward(self, x: th.Tensor):
+        """Model forward pass"""
 
 class CNN_model(nn.Module):
     def __init__(
@@ -41,7 +71,6 @@ class CNN_model(nn.Module):
         self.representation_kind = get_representation_kind(params_path, representation_kind)
 
         self.in_channels = 1
-
         if self.representation_kind == "one_hot":
             self.in_channels *= self.n_channels
 
@@ -52,27 +81,33 @@ class CNN_model(nn.Module):
 
         self.strides = [1 for _ in range(len(self.kernel_sizes))]
 
-        self.conv1 = nn.Conv2d(in_channels=self.in_channels,
-                               out_channels=self.middle_channels[0],
-                               kernel_size=self.kernel_sizes[0],
-                               stride=self.strides[0],
-                               padding=self.padding[0])
+        self.conv1 = nn.Conv2d(
+            in_channels=self.in_channels,
+            out_channels=self.middle_channels[0],
+            kernel_size=self.kernel_sizes[0],
+            stride=self.strides[0],
+            padding=self.padding[0]
+        )
         self.bn1 = nn.BatchNorm2d(self.middle_channels[0])
-        self.conv2 = nn.Conv2d(in_channels=self.middle_channels[0],
-                               out_channels=self.middle_channels[1],
-                               kernel_size=self.kernel_sizes[1],
-                               stride=self.strides[1],
-                               padding=self.padding[1])
+        self.conv2 = nn.Conv2d(
+            in_channels=self.middle_channels[0],
+            out_channels=self.middle_channels[1],
+            kernel_size=self.kernel_sizes[1],
+            stride=self.strides[1],
+            padding=self.padding[1]
+        )
         self.bn2 = nn.BatchNorm2d(self.middle_channels[1])
-        self.conv3 = nn.Conv2d(in_channels=self.middle_channels[1],
-                               out_channels=self.middle_channels[2],
-                               kernel_size=self.kernel_sizes[2],
-                               stride=self.strides[2],
-                               padding=self.padding[2])
+        self.conv3 = nn.Conv2d(
+            in_channels=self.middle_channels[1],
+            out_channels=self.middle_channels[2],
+            kernel_size=self.kernel_sizes[2],
+            stride=self.strides[2],
+            padding=self.padding[2]
+        )
         self.bn3 = nn.BatchNorm2d(self.middle_channels[2])
         self.fc1 = nn.Linear(self.middle_channels[2] * final_grid_size * final_grid_size, self.middle_channels[3])
         self.fc2 = nn.Linear(self.middle_channels[3], self.action_size)
-        
+
         self.activation = nn.ReLU()
 
     def forward(self, x: th.Tensor) -> th.Tensor:
@@ -83,7 +118,7 @@ class CNN_model(nn.Module):
         x = self.activation(self.fc1(x))
         x = self.fc2(x)
         return x
-        
+
 class LinearModel(nn.Module):
     def __init__(self, params_path: Path, grid_size: int = None, action_size: int = None, middle_channels: Tuple[int, int, int] = None, n_channels: int = None, representation_kind: str = None):
         super(LinearModel, self).__init__()
