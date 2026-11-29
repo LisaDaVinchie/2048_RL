@@ -1,3 +1,5 @@
+"""Define the training models"""
+
 from typing import Tuple
 from pathlib import Path
 
@@ -8,38 +10,48 @@ from torch.nn import functional as F
 from utils.import_params_json import load_config
 
 def get_representation_kind(params_path: Path, representation_kind: str = None) -> str:
-    config = load_config(params_path, ["training"]).get("training", {})
-    return representation_kind if representation_kind is not None else config.get("representation_kind", "log2")
+    if representation_kind is not None:
+        return representation_kind
+    config: dict = load_config(params_path, ["training"]).get("training", {})
+    return config.get("representation_kind", "log2")
 
 class CNN_model(nn.Module):
-    def __init__(self, params_path: Path, grid_size: int = None, action_size: int = None,
-                 n_channels: int = None, middle_channels: Tuple[int, int, int, int] = None, kernel_sizes: Tuple[int, int, int] = None,
-                 padding: Tuple[int, int, int] = None, representation_kind: str = None):
-        super(CNN_model, self).__init__()
-        
+    def __init__(
+        self,
+        params_path: Path,
+        grid_size: int = None,
+        action_size: int = None,
+        n_channels: int = None,
+        middle_channels: Tuple[int, int, int, int] = None,
+        kernel_sizes: Tuple[int, int, int] = None,
+        padding: Tuple[int, int, int] = None,
+        representation_kind: str = None
+    ):
+        super().__init__()
+
         model_params = load_config(params_path, ["agent"]).get("agent", {})
         self.grid_size = grid_size if grid_size is not None else model_params.get("grid_size", 4)
         self.action_size = action_size if action_size is not None else model_params.get("action_size", 4)
         self.n_channels = n_channels if n_channels is not None else model_params.get("n_channels", 11)
-        
+
         model_params = load_config(params_path, ["CNN_model"]).get("CNN_model", {})
         self.middle_channels = middle_channels if middle_channels is not None else model_params.get("middle_channels", (16, 32, 64, 128))
         self.kernel_sizes = kernel_sizes if kernel_sizes is not None else model_params.get("kernel_sizes", (2, 2, 2))
         self.padding = padding if padding is not None else model_params.get("padding", (1, 1, 1))
         self.representation_kind = get_representation_kind(params_path, representation_kind)
-        
+
         self.in_channels = 1
-        
+
         if self.representation_kind == "one_hot":
             self.in_channels *= self.n_channels
-            
+
         final_grid_size = self.grid_size - sum(self.kernel_sizes) + len(self.kernel_sizes) + 2 * sum(self.padding)
-        
+
         if final_grid_size < 1:
             raise ValueError("The kernel sizes are too large for the grid size")
-        
+
         self.strides = [1 for _ in range(len(self.kernel_sizes))]
-        
+
         self.conv1 = nn.Conv2d(in_channels=self.in_channels,
                                out_channels=self.middle_channels[0],
                                kernel_size=self.kernel_sizes[0],
@@ -62,7 +74,7 @@ class CNN_model(nn.Module):
         self.fc2 = nn.Linear(self.middle_channels[3], self.action_size)
         
         self.activation = nn.ReLU()
-        
+
     def forward(self, x: th.Tensor) -> th.Tensor:
         x = self.activation(self.bn1(self.conv1(x)))
         x = self.activation(self.bn2(self.conv2(x)))
