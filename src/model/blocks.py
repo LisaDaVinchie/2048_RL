@@ -12,14 +12,13 @@ class ConvBlock(nn.Module):
             self,
             input_dim: int,
             output_dim: int,
-            kernel_sizes: Tuple[int, int, int, int] = None
+            kernel_sizes: Tuple[int, ...] = None
         ):
         super().__init__()
-        d = output_dim // 4
-        self.conv1 = nn.Conv2d(input_dim, d, kernel_sizes[0], padding='same')
-        self.conv2 = nn.Conv2d(input_dim, d, kernel_sizes[1], padding='same')
-        self.conv3 = nn.Conv2d(input_dim, d, kernel_sizes[2], padding='same')
-        self.conv4 = nn.Conv2d(input_dim, d, kernel_sizes[3], padding='same')
+
+        d = output_dim // len(kernel_sizes)
+
+        self.convs = [nn.Conv2d(input_dim, d, k, padding='same') for k in kernel_sizes]
 
     def forward(self, x: th.Tensor) -> th.Tensor:
         """Forward pass of the convolutional block
@@ -31,4 +30,4 @@ class ConvBlock(nn.Module):
             th.Tensor: concatenated convolution results, shape (B, C, H, W)
         """
 
-        return th.cat((self.conv1(x), self.conv2(x), self.conv3(x), self.conv4(x)), dim=1)
+        return th.cat([conv(x) for conv in self.convs], dim=1)
