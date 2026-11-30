@@ -8,6 +8,7 @@ import torch as th
 from torch import nn
 from torch.nn import functional as F
 
+from .blocks import ConvBlock
 from utils.import_params_json import load_config
 
 def get_representation_kind(params_path: Path, representation_kind: str = None) -> str:
@@ -186,26 +187,6 @@ class LinearModel(BaseModel):
         # x = self.bn3(x)
         x = self.fc4(x)
         return x
-
-class ConvBlock(nn.Module):
-    def __init__(
-            self, input_dim: int,
-            output_dim: int,
-            kernel_sizes: Tuple[int, int, int, int] = None
-        ):
-        super().__init__()
-        d = output_dim // 4
-        self.conv1 = nn.Conv2d(input_dim, d, kernel_sizes[0], padding='same')
-        self.conv2 = nn.Conv2d(input_dim, d, kernel_sizes[1], padding='same')
-        self.conv3 = nn.Conv2d(input_dim, d, kernel_sizes[2], padding='same')
-        self.conv4 = nn.Conv2d(input_dim, d, kernel_sizes[3], padding='same')
-
-    def forward(self, x: th.Tensor):
-        output1 = self.conv1(x)
-        output2 = self.conv2(x)
-        output3 = self.conv3(x)
-        output4 = self.conv4(x)
-        return th.cat((output1, output2, output3, output4), dim=1)
 
 class Large_CNN(BaseModel):
 
