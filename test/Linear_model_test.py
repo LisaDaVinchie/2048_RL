@@ -1,14 +1,11 @@
-import torch as th
-from torch import nn
-import json
 from tempfile import NamedTemporaryFile
 from pathlib import Path
 import unittest
-import os
-import sys
+import json
 
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../src")))
-from src.models import LinearModel
+import torch as th
+
+from model.models import LinearModel
 
 class TestLinearModel(unittest.TestCase):
     def setUp(self):

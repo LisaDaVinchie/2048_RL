@@ -1,13 +1,11 @@
-import torch as th
-import json
 from tempfile import NamedTemporaryFile
 from pathlib import Path
 import unittest
-import os
-import sys
+import json
 
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../src")))
-from src.models import Large_CNN
+import torch as th
+
+from model.models import Large_CNN
 
 class TestLargeCNNModel(unittest.TestCase):
     def setUp(self):

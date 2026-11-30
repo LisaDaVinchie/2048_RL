@@ -2,15 +2,10 @@ import unittest
 from pathlib import Path
 import json
 from tempfile import NamedTemporaryFile
-import sys
-import os
 
 import torch as th
 
-# Add the parent directory to the path so that we can import the game module
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../src")))
-
-from src.models import CNN_model
+from model.models import CNN_model
 
 class TestCNNModel(unittest.TestCase):
 

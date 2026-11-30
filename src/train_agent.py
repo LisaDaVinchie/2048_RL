@@ -8,9 +8,9 @@ import numpy as np
 
 from utils.import_params_json import load_config, read_json
 # from utils.visualize_game import print_grid # Optionally print the grid
-from utils.representations import to_one_hot, from_one_hot, to_log2, from_log2
+from utils.representations import to_one_hot, to_log2
 from agent_class import DQN_Agent # Import the DQN_Agent class
-from models import CNN_model, LinearModel, Large_CNN # Import the neural network model class
+from model.models import CNN_model, LinearModel, Large_CNN # Import the neural network model class
 from game_class import Game2048_env # Import the game class
 
 def build_model(params_file_path: Path, model_kind: str):
