@@ -1,6 +1,6 @@
 # Exclude the virtual environment
 venv*
-
+bash_scripts/
 src/params.json
 
 
