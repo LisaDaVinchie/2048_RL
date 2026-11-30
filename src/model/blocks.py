@@ -28,7 +28,7 @@ class ConvBlock(nn.Module):
             x (th.Tensor): tensor of shape (B, C, H, W)
 
         Returns:
-            th.Tensor: concatenated convolution results, shape (B, 3 x C, H, W)
+            th.Tensor: concatenated convolution results, shape (B, C, H, W)
         """
 
         return th.cat((self.conv1(x), self.conv2(x), self.conv3(x), self.conv4(x)), dim=1)
