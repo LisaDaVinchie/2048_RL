@@ -5,7 +5,7 @@ from typing import Tuple
 import torch as th
 from torch import nn
 
-class ConvBlock(nn.Module):
+class ConcatenatedConvBlock(nn.Module):
     """Convolutional block composed of 4 convolutions in serie"""
 
     def __init__(

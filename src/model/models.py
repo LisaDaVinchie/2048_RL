@@ -8,8 +8,8 @@ import torch as th
 from torch import nn
 from torch.nn import functional as F
 
-from .blocks import ConvBlock
 from utils.import_params_json import load_config
+from .blocks import ConcatenatedConvBlock
 
 def get_representation_kind(params_path: Path, representation_kind: str = None) -> str:
     if representation_kind is not None:
@@ -227,9 +227,9 @@ class Large_CNN(BaseModel):
         if self.representation_kind == "one_hot":
             input_size *= self.n_channels
 
-        self.conv1 = ConvBlock(input_size, self.middle_channels[0], self.kernel_sizes)
-        self.conv2 = ConvBlock(self.middle_channels[0], self.middle_channels[1], self.kernel_sizes)
-        self.conv3 = ConvBlock(self.middle_channels[1], self.middle_channels[2], self.kernel_sizes)
+        self.conv1 = ConcatenatedConvBlock(input_size, self.middle_channels[0], self.kernel_sizes)
+        self.conv2 = ConcatenatedConvBlock(self.middle_channels[0], self.middle_channels[1], self.kernel_sizes)
+        self.conv3 = ConcatenatedConvBlock(self.middle_channels[1], self.middle_channels[2], self.kernel_sizes)
         self.dense1 = nn.Linear(self.middle_channels[2] * self.grid_size * self.grid_size, self.middle_channels[3])
         self.dense2 = nn.Linear(self.middle_channels[3], self.action_size)
 
