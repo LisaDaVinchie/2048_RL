@@ -24,7 +24,6 @@ class ConcatenatedConvBlock(nn.Module):
 
         d = output_dim // len(kernel_sizes)
 
-        # A ModuleList, not a list: the parameters must be registered to be trained and saved
         self.convs = nn.ModuleList(
             nn.Conv2d(input_dim, d, k, padding='same') for k in kernel_sizes
         )
