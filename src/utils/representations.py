@@ -38,12 +38,16 @@ def from_log2(log2_grid: np.ndarray, n_channels: int) -> np.ndarray:
 def build_representation(
         representation_kind: str, n_channels: int
     ) -> Callable[[np.ndarray], np.ndarray]:
-    """Return the function encoding a grid in the given representation"""
+    """Return the function encoding a grid in the given representation.
+
+    The encoded grids have shape (channels, width, height), with a single channel
+    for all the representations but the one hot.
+    """
     if representation_kind == "raw":
-        return lambda x: x
+        return lambda x: x[np.newaxis]
 
     if representation_kind == "log2":
-        return lambda x: to_log2(x, n_channels)
+        return lambda x: to_log2(x, n_channels)[np.newaxis]
 
     if representation_kind == "one_hot":
         return lambda x: to_one_hot(x, n_channels)

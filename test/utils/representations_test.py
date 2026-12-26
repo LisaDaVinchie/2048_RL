@@ -36,8 +36,8 @@ class Test2048Encoding(unittest.TestCase):
     def test_build_representation(self):
         n = self.n_channels
         for kind, expected in (
-            ("raw", self.test_grid),
-            ("log2", to_log2(self.test_grid, n)),
+            ("raw", self.test_grid[np.newaxis]),
+            ("log2", to_log2(self.test_grid, n)[np.newaxis]),
             ("one_hot", to_one_hot(self.test_grid, n)),
         ):
             np.testing.assert_array_equal(build_representation(kind, n)(self.test_grid), expected)

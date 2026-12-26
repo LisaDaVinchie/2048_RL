@@ -52,3 +52,6 @@ Changes to the training, solving two of the known issues above:
   Scores do not change, and each game is one move shorter.
 
 No full training has been run with these changes yet.
+
+The `raw` and `log2` representations now work with the convolutional models too: the encoded grids
+have a channel dimension. This solves the last of the known issues above.

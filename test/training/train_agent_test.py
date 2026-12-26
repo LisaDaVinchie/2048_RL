@@ -2,11 +2,15 @@
 
 import json
 
+import numpy as np
 import pytest
 
+from inference.policies.agent import AgentPolicy
 from model.factory import build_model
 from training import plot_results, train_agent
 from utils.read_results import read_data
+
+from ..conftest import PARAMS
 
 @pytest.fixture(name="paths_file")
 def fixture_paths_file(tmp_path):
@@ -30,6 +34,24 @@ def test_train_then_plot(params_path, paths_file, tmp_path):
 
     plot_results.main(["--paths", str(paths_file)])
     assert (tmp_path / "figure_0.png").stat().st_size > 0
+
+@pytest.mark.parametrize("model_kind", ["cnn", "large_cnn", "linear"])
+@pytest.mark.parametrize("representation_kind", ["raw", "log2", "one_hot"])
+def test_every_model_trains_and_plays_with_every_representation(
+        write_params, tmp_path, model_kind, representation_kind
+    ):
+    training = {
+        **PARAMS["training"],
+        "model_kind": model_kind,
+        "representation_kind": representation_kind,
+    }
+    params_path = write_params({**PARAMS, "training": training})
+    trainer = train_agent.build_trainer(params_path)
+    assert np.isfinite(trainer.train(1).loss).all()
+
+    trainer.agent.save(tmp_path / "weights.pth")
+    policy = AgentPolicy.from_files(params_path, tmp_path / "weights.pth")
+    assert policy.choose_action(trainer.game_env.reset()) in range(4)
 
 def test_plot_without_results(paths_file):
     with pytest.raises(FileNotFoundError):
