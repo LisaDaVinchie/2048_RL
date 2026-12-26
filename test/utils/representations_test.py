@@ -1,10 +1,7 @@
 import unittest
 import numpy as np
-import os
-import sys
 
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../src")))
-from src.utils.representations import to_one_hot, from_one_hot
+from utils.representations import to_one_hot, from_one_hot
 
 class Test2048Encoding(unittest.TestCase):
     def setUp(self):

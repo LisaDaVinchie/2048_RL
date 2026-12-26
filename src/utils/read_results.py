@@ -1,31 +1,25 @@
+"""Read the results of the trainings"""
+
 from pathlib import Path
 
-# Function to read the data from the file
-def read_data(file_path: Path):
-    with open(file_path, "r") as f:
+from utils.training_history import SECTIONS, TrainingHistory
+
+def _to_float(value: str) -> float:
+    """Older files have None as loss of the episodes without a training step"""
+    return float("nan") if value == "None" else float(value)
+
+def read_data(file_path: Path) -> TrainingHistory:
+    """Read the quantities recorded at each episode from a results file"""
+    with open(file_path, "r", encoding="utf-8") as f:
         lines = f.readlines()
 
-    # Extract the values after each section header
-    final_scores = []
-    max_values = []
-    epsilon = []
-    loss = []
-    useless_moves = []
-
-    # Iterate through lines
+    history = TrainingHistory()
     for i, line in enumerate(lines):
-        if line.startswith("Final score:"):
-            final_scores = list(map(float, lines[i+1].split()))
-        elif line.startswith("Max value reached:"):
-            max_values = list(map(float, lines[i+1].split()))
-        elif line.startswith("Epsilon:"):
-            epsilon = list(map(float, lines[i+1].split()))
-        elif line.startswith("Loss:"):
-            loss = list(map(float, lines[i+1].split()))
-        elif line.startswith("Useless moves:"):
-            useless_moves = list(map(float, lines[i+1].split()))
+        name = SECTIONS.get(line.strip())
+        if name is not None:
+            setattr(history, name, list(map(_to_float, lines[i + 1].split())))
 
-    return final_scores, max_values, epsilon, loss, useless_moves
+    return history
 
 # Find the path with the greatest index
 def find_latest_file(basepath: Path, result_file_ext: str = ".txt") -> list:

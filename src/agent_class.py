@@ -8,7 +8,7 @@ import torch as th
 from torch import nn
 
 from utils.import_params_json import load_config
-from epsilon_update import exponential, multiply
+from training.epsilon_update import exponential, multiply
 
 class DQN_Agent:
     """Handles

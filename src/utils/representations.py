@@ -1,4 +1,5 @@
-# import torch as th
+from typing import Callable
+
 import numpy as np
 
 def to_one_hot(grid: np.ndarray, n_channels: int) -> np.ndarray:
@@ -30,6 +31,21 @@ def from_log2(log2_grid: np.ndarray, n_channels: int) -> np.ndarray:
     grid =  2 ** (log2_grid * (n_channels - 1))
     grid[grid == 1] -= 1
     return grid
+
+def build_representation(
+        representation_kind: str, n_channels: int
+    ) -> Callable[[np.ndarray], np.ndarray]:
+    """Return the function encoding a grid in the given representation"""
+    if representation_kind == "raw":
+        return lambda x: x
+
+    if representation_kind == "log2":
+        return lambda x: to_log2(x, n_channels)
+
+    if representation_kind == "one_hot":
+        return lambda x: to_one_hot(x, n_channels)
+
+    raise ValueError("Invalid representation kind")
 
 # def to_one_hot(grid: th.Tensor, n_channels: int) -> th.Tensor:
 #     """

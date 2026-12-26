@@ -10,8 +10,7 @@ from tempfile import NamedTemporaryFile
 
 import sys
 import os
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../src")))
-from src.agent_class import DQN_Agent
+from agent_class import DQN_Agent
 
 # Dummy model for testing
 class DummyModel(nn.Module):

@@ -1,0 +1,104 @@
+"""Training loop of the agent"""
+
+from dataclasses import dataclass
+from typing import Callable
+
+import numpy as np
+
+from agent_class import DQN_Agent
+from game_class import Game2048_env
+from utils.training_history import TrainingHistory
+
+# Added to the reward of a move that leaves the grid unchanged
+NO_CHANGES_REWARD = -10
+
+@dataclass
+class EpisodeStats:
+    """What happened in one game"""
+
+    total_reward: int = 0
+    max_value: int = 0
+    useless_moves: int = 0
+    valid_moves: int = 0
+
+class Trainer:
+    """Alternate one game, stored in the replay buffer, and one training step"""
+
+    def __init__(
+            self,
+            agent: DQN_Agent,
+            game_env: Game2048_env,
+            encode_function: Callable[[np.ndarray], np.ndarray],
+            print_every: int = 10
+        ):
+        self.agent = agent
+        self.game_env = game_env
+        self.encode_function = encode_function
+        self.print_every = print_every
+
+    def train(self, n_episodes: int) -> TrainingHistory:
+        """Train the agent for the given number of episodes"""
+        history = TrainingHistory()
+
+        for episode in range(n_episodes):
+            is_print_episode = (episode + 1) % self.print_every == 0
+            if is_print_episode:
+                print(f"Episode {episode + 1}/{n_episodes}", flush=True)
+
+            self.agent.loss = None
+            stats = self.play_episode()
+            self.agent.train_step(episode)
+            self._record(history, stats)
+
+            if is_print_episode:
+                self._print_averages(history)
+
+        return history
+
+    def play_episode(self) -> EpisodeStats:
+        """Play a game, storing its moves in the replay buffer of the agent.
+
+        The move that ends the game is counted, but neither stored nor rewarded.
+        """
+        stats = EpisodeStats()
+        state = self.game_env.reset()
+        encoded_state = self.encode_function(state)
+
+        while True:
+            action, _ = self.agent.choose_action(encoded_state, training=True)
+            next_state, done, reward = self.game_env.step(state, action)
+
+            if done:
+                stats.valid_moves += 1
+                return stats
+
+            if np.array_equal(next_state, state):
+                reward += NO_CHANGES_REWARD
+                stats.useless_moves += 1
+            else:
+                stats.valid_moves += 1
+
+            encoded_next_state = self.encode_function(next_state)
+            self.agent.store_to_buffer(encoded_state, action, reward, encoded_next_state, done)
+
+            stats.max_value = max(stats.max_value, np.max(next_state))
+            stats.total_reward += reward
+            state, encoded_state = next_state, encoded_next_state
+
+    def _record(self, history: TrainingHistory, stats: EpisodeStats) -> None:
+        """Add an episode to the history"""
+        history.final_scores.append(stats.total_reward)
+        history.max_values.append(stats.max_value)
+        history.useless_moves.append(stats.useless_moves)
+        history.valid_moves.append(stats.valid_moves)
+        history.epsilon.append(self.agent.epsilon)
+        # There is no loss until the replay buffer holds a batch
+        loss = self.agent.loss
+        history.loss.append(float("nan") if loss is None else loss.item())
+
+    def _print_averages(self, history: TrainingHistory) -> None:
+        """Print the averages of the last episodes"""
+        average_reward = np.sum(history.final_scores[-self.print_every:]) / self.print_every
+        average_max_value = np.sum(history.max_values[-self.print_every:]) / self.print_every
+        print(f"Average total reward: {average_reward}", flush=True)
+        print(f"Average max value reached: {average_max_value}\n", flush=True)
