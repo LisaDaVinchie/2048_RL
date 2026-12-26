@@ -20,6 +20,8 @@ class BaseModel(nn.Module, ABC):
 
     config_section: str
     default_middle_channels: Sequence[int]
+    # Fewest `middle_channels` the model can be built with
+    min_middle_channels: int = 1
 
     # The arguments are the ones the parameters file can also provide
     # pylint: disable-next=too-many-arguments,too-many-positional-arguments
@@ -48,6 +50,12 @@ class BaseModel(nn.Module, ABC):
         self.middle_channels = self._resolve(
             middle_channels, self._model_params, "middle_channels", self.default_middle_channels
         )
+
+        if len(self.middle_channels) < self.min_middle_channels:
+            raise ValueError(
+                f"{type(self).__name__} needs at least {self.min_middle_channels} "
+                f"middle channels, got {len(self.middle_channels)}"
+            )
 
         # Only the one hot encoding has more than one channel
         self.in_channels = self.n_channels if self.representation_kind == "one_hot" else 1

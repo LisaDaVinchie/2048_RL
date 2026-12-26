@@ -6,6 +6,8 @@ import torch as th
 from model.base import BaseModel
 from model.factory import MODELS, build_model
 
+from ..conftest import REPO_ROOT
+
 all_kinds = pytest.mark.parametrize("kind", sorted(MODELS))
 
 def test_base_model_is_abstract(params_path):
@@ -50,3 +52,30 @@ def test_deterministic_in_eval_mode(params_path, kind):
     model = build_model(params_path, kind).eval()
     x = th.rand(4, 12, 4, 4)
     assert th.equal(model(x), model(x))
+
+@pytest.mark.parametrize("kind, middle_channels, layers", [
+    ("linear", [8], ["fc1", "fc2"]),
+    ("linear", [8, 6, 5, 7], ["fc1", "fc2", "fc3", "fc4", "fc5"]),
+    ("large_cnn", [8, 10], ["conv1", "dense1", "dense2"]),
+    ("large_cnn", [8, 4, 12, 4, 10], ["conv1", "conv2", "conv3", "conv4", "dense1", "dense2"]),
+])
+def test_number_of_layers_follows_middle_channels(params_path, kind, middle_channels, layers):
+    model = MODELS[kind](params_path, middle_channels=middle_channels)
+    assert list(dict.fromkeys(name.split(".")[0] for name in model.state_dict())) == layers
+    assert model(th.rand(2, 12, 4, 4)).shape == (2, 4)
+
+@pytest.mark.parametrize("kind, middle_channels", [("linear", []), ("cnn", [8]), ("large_cnn", [8])])
+def test_too_few_middle_channels_are_rejected(params_path, kind, middle_channels):
+    with pytest.raises(ValueError, match="at least"):
+        MODELS[kind](params_path, middle_channels=middle_channels)
+
+@pytest.mark.parametrize("kind, shapes", [
+    ("linear", {"fc1": (1024, 192), "fc2": (1024, 1024), "fc3": (1024, 1024), "fc4": (4, 1024)}),
+    ("large_cnn", {
+        "conv1.convs.0": (128, 12, 1, 1), "conv2.convs.1": (128, 512, 2, 2),
+        "conv3.convs.3": (128, 512, 4, 4), "dense1": (256, 8192), "dense2": (4, 256)
+    }),
+])
+def test_layers_of_the_project_config(kind, shapes):
+    weights = build_model(REPO_ROOT / "src/params.json", kind).state_dict()
+    assert {name: tuple(weights[f"{name}.weight"].shape) for name in shapes} == shapes

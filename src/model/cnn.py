@@ -23,6 +23,7 @@ class ConvolutionalModel(BaseModel):
 
     config_section = "CNN_model"
     default_middle_channels = (16, 32, 64, 128)
+    min_middle_channels = 2
 
     # pylint: disable-next=too-many-arguments,too-many-positional-arguments
     def __init__(

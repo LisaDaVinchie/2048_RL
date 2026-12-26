@@ -29,3 +29,7 @@ Refactor into packages: `model`, `training`, `inference`, with shared helpers in
   - The move that ends a game is never stored in the replay buffer.
   - `no_changes_penalty` has no effect: the penalty is fixed at -10.
   - The `raw` and `log2` representations only work with the linear model.
+
+`LinearModel` and `LargeCNN` (renamed from `Large_CNN`) now build as many layers as
+`middle_channels` asks for, as `ConvolutionalModel` does. All the models reject a list that is
+too short. The networks built from the current `params.json` are unchanged.

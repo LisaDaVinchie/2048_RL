@@ -12,13 +12,17 @@ from .blocks import ConcatenatedConvBlock
 
 
 class LargeCNN(BaseModel):
-    """Three concatenated convolutional blocks followed by two dense layers.
+    """Concatenated convolutional blocks followed by two dense layers.
 
-    Each of the first three `middle_channels` must be divisible by the number of kernels.
+    `middle_channels` holds the output channels of each block, then the size of
+    the hidden dense layer. The output channels of each block must be divisible
+    by the number of kernels, as every block uses all the `kernel_sizes` in parallel.
+    The blocks are named conv1, conv2, ...
     """
 
     config_section = "Large_CNN"
     default_middle_channels = (12, 12, 12, 12)
+    min_middle_channels = 2
 
     # pylint: disable-next=too-many-arguments,too-many-positional-arguments
     def __init__(
@@ -44,18 +48,23 @@ class LargeCNN(BaseModel):
             kernel_sizes, self._model_params, "kernel_sizes", (2, 2, 2, 2)
         )
 
-        channels = self.middle_channels
-        self.conv1 = ConcatenatedConvBlock(self.in_channels, channels[0], self.kernel_sizes)
-        self.conv2 = ConcatenatedConvBlock(channels[0], channels[1], self.kernel_sizes)
-        self.conv3 = ConcatenatedConvBlock(channels[1], channels[2], self.kernel_sizes)
-        self.dense1 = nn.Linear(channels[2] * self.grid_size * self.grid_size, channels[3])
+        *conv_channels, hidden_size = self.middle_channels
+        channels = [self.in_channels, *conv_channels]
+        self.n_blocks = len(conv_channels)
+
+        for i in range(self.n_blocks):
+            self.add_module(
+                f"conv{i + 1}",
+                ConcatenatedConvBlock(channels[i], channels[i + 1], self.kernel_sizes)
+            )
+
+        self.dense1 = nn.Linear(channels[-1] * self.grid_size * self.grid_size, hidden_size)
         self.dropout = nn.Dropout()
-        self.dense2 = nn.Linear(channels[3], self.action_size)
+        self.dense2 = nn.Linear(hidden_size, self.action_size)
 
     def forward(self, x: th.Tensor) -> th.Tensor:
-        x = F.relu(self.conv1(x))
-        x = F.relu(self.conv2(x))
-        x = F.relu(self.conv3(x))
+        for i in range(1, self.n_blocks + 1):
+            x = F.relu(self.get_submodule(f"conv{i}")(x))
         x = th.flatten(x, start_dim=1)
         # Unlike F.dropout, the module is switched off by model.eval()
         x = self.dropout(self.dense1(x))
