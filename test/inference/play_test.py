@@ -1,13 +1,10 @@
 """Tests of the games played without training"""
 
 import numpy as np
-import pytest
 
-from agent_class import DQN_Agent
 from game_class import Game2048_env
-from inference.play import agent_policy, play_game, play_games, random_policy
-from model.factory import build_model
-from utils.representations import build_representation
+from inference.play import play_game, play_games
+from inference.policies import random_policy
 
 class ScriptedEnv:  # pylint: disable=too-few-public-methods
     """Environment where action 0 changes nothing and action 1 ends the game"""
@@ -38,11 +35,3 @@ def test_random_games_finish():
     results = play_games(3, Game2048_env(), random_policy)
     assert len(results) == 3
     assert all(result.max_value >= 4 and result.valid_moves > 0 for result in results)
-
-@pytest.mark.parametrize("kind", ["cnn", "large_cnn", "linear"])
-def test_agent_policy_plays_in_eval_mode(params_path, kind):
-    agent = DQN_Agent(params_path, build_model(params_path, kind))
-    policy = agent_policy(agent, build_representation("one_hot", agent.n_channels))
-    assert not agent.model.training
-    result = play_game(Game2048_env(), policy, fallback=random_policy)
-    assert set(result.actions) <= {0, 1, 2, 3}

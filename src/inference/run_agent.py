@@ -8,7 +8,8 @@ import numpy as np
 
 from agent_class import DQN_Agent
 from game_class import Game2048_env
-from inference.play import GameResult, Policy, agent_policy, play_games, random_policy
+from inference.play import GameResult, play_games
+from inference.policies import Policy, agent_policy, random_policy
 from model.factory import build_model
 from utils.import_params_json import read_json
 from utils.representations import build_representation
