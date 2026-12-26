@@ -1,7 +1,6 @@
 # Exclude the virtual environment
 venv*
 bash_scripts/
-src/params.json
 
 CLAUDE.md
 .claude/*
@@ -13,7 +12,7 @@ CLAUDE.md
 **/__pycache__
 
 # Exclude the paths.json file
-src/paths.json
+config/paths.json
 
 # Exclude results files
 data/*.txt

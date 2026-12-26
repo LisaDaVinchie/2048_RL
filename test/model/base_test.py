@@ -79,5 +79,5 @@ def test_too_few_middle_channels_are_rejected(params_path, kind, middle_channels
     }),
 ])
 def test_layers_of_the_project_config(kind, shapes):
-    weights = build_model(REPO_ROOT / "src/params.json", kind).state_dict()
+    weights = build_model(REPO_ROOT / "config/params.json", kind).state_dict()
     assert {name: tuple(weights[f"{name}.weight"].shape) for name in shapes} == shapes

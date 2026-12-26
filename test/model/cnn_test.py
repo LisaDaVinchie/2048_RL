@@ -49,8 +49,8 @@ def test_number_of_layers_follows_the_config(cnn_params_path, grids):
 def test_loads_the_published_weights():
     """Weights saved before the convolutions were grouped in a block must still load"""
     weights = th.load(REPO_ROOT / "data/weights/weights_171.pth", map_location="cpu")
-    model = ConvolutionalModel(REPO_ROOT / "src/params.json")
+    model = ConvolutionalModel(REPO_ROOT / "config/params.json")
     model.load_state_dict(weights)
     assert th.equal(model.conv_block.conv2.weight, weights["conv2.weight"])
     # What the model saves now can be loaded back
-    ConvolutionalModel(REPO_ROOT / "src/params.json").load_state_dict(model.state_dict())
+    ConvolutionalModel(REPO_ROOT / "config/params.json").load_state_dict(model.state_dict())

@@ -2,6 +2,7 @@ BASE_FOLDER = $(shell pwd)
 PYTHON = $(shell which python3)
 
 SRC_FOLDER = $(BASE_FOLDER)/src
+CONFIG_FOLDER = $(BASE_FOLDER)/config
 TEST_FOLDER = $(BASE_FOLDER)/test
 DATA_FOLDER = $(BASE_FOLDER)/data
 FIGS_FOLDER = $(BASE_FOLDER)/figs
@@ -9,8 +10,8 @@ WEIGHTS_FOLDER = $(DATA_FOLDER)/weights
 RANDOM_RESULTS_FOLDER = $(DATA_FOLDER)/random_results
 AUTOPLAY_FOLDER = $(DATA_FOLDER)/autoplay
 
-PARAMS_FILE = $(SRC_FOLDER)/params.json
-PATHS_FILE = $(SRC_FOLDER)/paths.json
+PARAMS_FILE = $(CONFIG_FOLDER)/params.json
+PATHS_FILE = $(CONFIG_FOLDER)/paths.json
 FINAL_RESULT_BASENAME = results
 RESULT_FILE_EXT=.txt
 FIGS_BASENAME = figure
