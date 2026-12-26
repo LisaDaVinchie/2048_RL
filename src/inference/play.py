@@ -5,7 +5,7 @@ from typing import List
 
 import numpy as np
 
-from game_class import Game2048_env
+from game_class import Game2048Env
 from inference.policies.base import BasePolicy
 
 @dataclass
@@ -19,7 +19,7 @@ class GameResult:
     actions: List[int] = field(default_factory=list)
 
 def play_game(
-        game_env: Game2048_env, policy: BasePolicy, fallback: BasePolicy = None
+        game_env: Game2048Env, policy: BasePolicy, fallback: BasePolicy = None
     ) -> GameResult:
     """Play until the game is over.
 
@@ -50,7 +50,7 @@ def play_game(
     return result
 
 def play_games(
-        n_games: int, game_env: Game2048_env, policy: BasePolicy, fallback: BasePolicy = None
+        n_games: int, game_env: Game2048Env, policy: BasePolicy, fallback: BasePolicy = None
     ) -> List[GameResult]:
     """Play the given number of games"""
     return [play_game(game_env, policy, fallback) for _ in range(n_games)]

@@ -3,6 +3,7 @@
 SEPARATOR = "------------------------------------"
 
 def print_grid(grid):
+    """Print a grid between two separators"""
     print("\n")
     print(SEPARATOR)
     for row in grid:
@@ -11,6 +12,7 @@ def print_grid(grid):
     print("\n")
 
 def save_grid_to_file(grid, file_path):
+    """Append a grid to a file"""
     with open(file_path, 'a', encoding='utf-8') as f:
         f.write("\n")
         f.write(SEPARATOR)

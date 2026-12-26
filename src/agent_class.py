@@ -1,3 +1,5 @@
+"""Deep Q-learning agent"""
+
 from collections import deque
 import random
 import copy
@@ -7,14 +9,17 @@ import numpy as np
 import torch as th
 from torch import nn
 
-from utils.import_params_json import load_config
-from training.epsilon_update import exponential, multiply
+from utils.import_params_json import load_config, resolve
+from training.epsilon_update import ExponentialDecay, MultiplicativeDecay
 
-class DQN_Agent:
+# Every hyperparameter can be overridden by an argument and is kept as an attribute:
+# grouping them would change how the parameters file is organised
+class DQNAgent:  # pylint: disable=too-many-instance-attributes
     """Handles
     - decision making
     - replay buffer
     - training"""
+    # pylint: disable-next=too-many-arguments,too-many-positional-arguments,too-many-locals
     def __init__(self, params_path: Path, model: nn.Module, loss_function: int = None,
                  optimizer: th.optim.Optimizer = None, grid_size: int = None,
                  action_size: int = None, gamma: float = None,
@@ -25,31 +30,33 @@ class DQN_Agent:
                  steps_ahead: int = None, n_channels: int = None,
                  epsilon_decay_kind: str = None, tau: float = None):
         """Initialise the agent with the parameters"""
-        
-        agent_params = load_config(params_path, ["agent"]).get("agent", {})
-        self.grid_size = grid_size if grid_size is not None else agent_params.get("grid_size", 4)
-        self.action_size = action_size if action_size is not None else agent_params.get("action_size", 4)
-        self.gamma = gamma if gamma is not None else agent_params.get("gamma", 0.95)
-        self.epsilon = epsilon if epsilon is not None else agent_params.get("epsilon", 1.0)
-        self.epsilon_decay = epsilon_decay if epsilon_decay is not None else agent_params.get("epsilon_decay", 0.995)
-        self.epsilon_min = epsilon_min if epsilon_min is not None else agent_params.get("epsilon_min", 0.01)
-        self.buffer_maxlen = buffer_maxlen if buffer_maxlen is not None else agent_params.get("buffer_maxlen", 2000)
-        self.batch_size = batch_size if batch_size is not None else agent_params.get("batch_size", 32)
-        self.target_update_freq = target_update_freq if target_update_freq is not None else agent_params.get("target_update_freq", 10)
-        self.learn_iterations = learn_iterations if learn_iterations is not None else agent_params.get("learn_iterations", 1)
-        self.n_channels = n_channels if n_channels is not None else agent_params.get("n_channels", 11)
-        self.epsilon_decay_kind = epsilon_decay_kind if epsilon_decay_kind is not None else agent_params.get("epsilon_decay_kind", "multiply")
-        self.explore_for = explore_for if explore_for is not None else agent_params.get("explore_for", 500)
-        self.steps_ahead = steps_ahead if steps_ahead is not None else agent_params.get("steps_ahead", 1)
-        self.tau = tau if tau is not None else agent_params.get("tau", 0.001)
-        
+
+        params = load_config(params_path, ["agent"]).get("agent", {})
+        self.grid_size = resolve(grid_size, params, "grid_size", 4)
+        self.action_size = resolve(action_size, params, "action_size", 4)
+        self.gamma = resolve(gamma, params, "gamma", 0.95)
+        self.epsilon = resolve(epsilon, params, "epsilon", 1.0)
+        self.epsilon_decay = resolve(epsilon_decay, params, "epsilon_decay", 0.995)
+        self.epsilon_min = resolve(epsilon_min, params, "epsilon_min", 0.01)
+        self.buffer_maxlen = resolve(buffer_maxlen, params, "buffer_maxlen", 2000)
+        self.batch_size = resolve(batch_size, params, "batch_size", 32)
+        self.target_update_freq = resolve(target_update_freq, params, "target_update_freq", 10)
+        self.learn_iterations = resolve(learn_iterations, params, "learn_iterations", 1)
+        self.n_channels = resolve(n_channels, params, "n_channels", 11)
+        self.epsilon_decay_kind = resolve(
+            epsilon_decay_kind, params, "epsilon_decay_kind", "multiply"
+        )
+        self.explore_for = resolve(explore_for, params, "explore_for", 500)
+        self.steps_ahead = resolve(steps_ahead, params, "steps_ahead", 1)
+        self.tau = resolve(tau, params, "tau", 0.001)
+
         if self.epsilon_decay_kind == "exponential":
-            self.epsilon_update_class = exponential(params_path)
+            self.epsilon_update_class = ExponentialDecay(params_path)
         elif self.epsilon_decay_kind == "multiply":
-            self.epsilon_update_class = multiply(params_path)
+            self.epsilon_update_class = MultiplicativeDecay(params_path)
         else:
             raise ValueError("Invalid epsilon decay kind")
-        
+
         self.replay_buffer = deque(maxlen=self.buffer_maxlen)
         self.n_step_buffer = deque(maxlen=self.steps_ahead)
         self.state_size = self.grid_size * self.grid_size
@@ -57,7 +64,7 @@ class DQN_Agent:
         self.target_model= self._clone_model(self.model)
         self.loss_function = loss_function
         self.optimizer = optimizer
-        
+
         self.loss = None
         self.current_state_values = None
 
@@ -67,71 +74,54 @@ class DQN_Agent:
         model_clone.load_state_dict(model.state_dict())  # Copy weights
         model_clone.eval()  # Set to eval mode
         return model_clone
-    
-    def store_to_buffer(self, state: np.ndarray, action: int, reward: int, next_state: np.ndarray, done: bool):
+
+    def store_to_buffer(self, state: np.ndarray, action: int, reward: int, next_state: np.ndarray,
+                        done: bool):
         """Store the experience to the replay buffer as (state, action, reward, next_state, done)"""
         self.replay_buffer.append((state, action, reward, next_state, done))
-    
-    def _compute_Q_values(self, states: th.tensor, actions: th.tensor, rewards: th.tensor, next_states: th.tensor, dones: th.tensor):
-        """Compute the Q values for the current state and the target Q values"""
-        
-        # Q pred
-        current_q_values = self.model(states).gather(1, actions.long().unsqueeze(1)).squeeze(1)
-        
-        non_terminal_mask = 1 - dones.float()
-        # Q target
-        next_q_values = (self.target_model(next_states).max(dim=1)[0]) * non_terminal_mask
-        # Compute the target Q values, discounting the future rewards
-        target_q_values = rewards + self.gamma * next_q_values * non_terminal_mask
-            
-        return current_q_values, target_q_values
-    
-    # Exploration step
+
+    def _compute_q_values(self, minibatch: list) -> tuple[th.Tensor, th.Tensor]:
+        """Compute the Q values of the actions taken and their targets"""
+        states, actions, rewards, next_states, dones = zip(*minibatch)
+
+        states = th.tensor(np.array(states), dtype=th.float32)
+        next_states = th.tensor(np.array(next_states), dtype=th.float32)
+        actions = th.LongTensor(actions)
+        rewards = th.FloatTensor(rewards)
+        non_terminal_mask = 1 - th.BoolTensor(dones).float()
+
+        current_q_values = self.model(states).gather(1, actions.unsqueeze(1)).squeeze(1)
+        # There are no future rewards after a terminal state
+        next_q_values = self.target_model(next_states).max(dim=1)[0] * non_terminal_mask
+
+        return current_q_values, rewards + self.gamma * next_q_values
+
     def train_step(self, episode: int):
         """Train the model using the experiences from the replay buffer"""
         if len(self.replay_buffer) < self.batch_size:
             print(f"Episode: {episode}, Not enough samples in the replay buffer")
             return
-        
+
         self.model.train()
-        for epoch in range(self.learn_iterations):
-            
+        for _ in range(self.learn_iterations):
             minibatch = random.sample(self.replay_buffer, self.batch_size)
-            
-            # Extract experiences from the minibatch
-            states = th.tensor(np.array([exp[0] for exp in minibatch]), dtype=th.float32)
-            actions = th.LongTensor([exp[1] for exp in minibatch])
-            rewards = th.FloatTensor([exp[2] for exp in minibatch])
-            next_states = th.tensor(np.array([exp[3] for exp in minibatch]), dtype=th.float32)
-            dones = th.BoolTensor([exp[4] for exp in minibatch])
-            
-            # self.current_q_values, target_q_values = self._compute_Q_values(states, actions, rewards, next_states, dones)
-            
-            self.current_state_values = self.model(states).gather(1, actions.long().unsqueeze(1)).squeeze(1)
-        
-            non_terminal_mask = 1 - dones.float()
-            # Q target
-            next_q_values = (self.target_model(next_states).max(dim=1)[0]) * non_terminal_mask
-            # Compute the target Q values, discounting the future rewards
-            expected_q_values = rewards + self.gamma * next_q_values
-            
-            self.loss = self.loss_function(self.current_state_values, expected_q_values)
-            
-            # Compute the loss
+            self.current_state_values, target_q_values = self._compute_q_values(minibatch)
+
+            self.loss = self.loss_function(self.current_state_values, target_q_values)
             self.optimizer.zero_grad()
             self.loss.backward()
             self.optimizer.step()
-        
+
         # Update the epsilon value
         self.epsilon = self.epsilon_update_class.update(self.epsilon, episode)
-        
+
         if episode % self.target_update_freq == 0:
             self._update_target_model_weights()
-    
+
     def choose_action(self, state: np.ndarray, training: bool=True):
         """Choose an exploration or exploitation based on the epsilon-greedy policy
         and track if the action is exploration or exploitation"""
-        
+
         if training and np.random.rand() <= self.epsilon:
             # Exploration: return a random number between 0 and 4
             action = np.random.choice(self.action_size)
@@ -142,21 +132,16 @@ class DQN_Agent:
             action = np.argmax(q_values.detach().numpy())
             is_exploration = False
         return action, is_exploration
-            
+
     def _update_target_model_weights(self):
         """Update the target model"""
-        # Soft update
-        # for target_param, param in zip(self.target_model.parameters(), self.model.parameters()):
-        #     # target_param.data.copy_(self.tau * param.data + (1.0 - self.tau) * target_param.data)
-        #     target_param.load_state_dict()
-        
         self.target_model.load_state_dict(self.model.state_dict())
         self.model.train()
-        
+
     def save(self, path: Path):
         """Save the model weights"""
         th.save(self.model.state_dict(), path)
-        
+
     def load(self, path: Path):
         """Load the model weights"""
         self.model.load_state_dict(th.load(path))

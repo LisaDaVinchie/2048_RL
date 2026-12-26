@@ -2,12 +2,12 @@
 
 from abc import ABC, abstractmethod
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Sequence
 
 import torch as th
 from torch import nn
 
-from utils.import_params_json import load_config
+from utils.import_params_json import load_config, resolve
 
 
 class BaseModel(nn.Module, ABC):
@@ -41,13 +41,13 @@ class BaseModel(nn.Module, ABC):
         training_params = config.get("training", {})
         self._model_params = config.get(self.config_section, {})
 
-        self.grid_size = self._resolve(grid_size, agent_params, "grid_size", 4)
-        self.action_size = self._resolve(action_size, agent_params, "action_size", 4)
-        self.n_channels = self._resolve(n_channels, agent_params, "n_channels", 11)
-        self.representation_kind = self._resolve(
+        self.grid_size = resolve(grid_size, agent_params, "grid_size", 4)
+        self.action_size = resolve(action_size, agent_params, "action_size", 4)
+        self.n_channels = resolve(n_channels, agent_params, "n_channels", 11)
+        self.representation_kind = resolve(
             representation_kind, training_params, "representation_kind", "log2"
         )
-        self.middle_channels = self._resolve(
+        self.middle_channels = resolve(
             middle_channels, self._model_params, "middle_channels", self.default_middle_channels
         )
 
@@ -59,11 +59,6 @@ class BaseModel(nn.Module, ABC):
 
         # Only the one hot encoding has more than one channel
         self.in_channels = self.n_channels if self.representation_kind == "one_hot" else 1
-
-    @staticmethod
-    def _resolve(value: Any, params: dict, name: str, default: Any) -> Any:
-        """Return the explicit value if given, else the configured one, else the default"""
-        return value if value is not None else params.get(name, default)
 
     @abstractmethod
     def forward(self, x: th.Tensor) -> th.Tensor:

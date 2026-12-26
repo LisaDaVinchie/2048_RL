@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from game_class import Game2048_env
+from game_class import Game2048Env
 from inference.play import play_game, play_games
 from inference.policies.base import BasePolicy
 from inference.policies.random import RandomPolicy
@@ -41,6 +41,6 @@ def test_fallback_replaces_useless_move():
     assert (result.score, result.actions) == (8, [1])
 
 def test_random_games_finish():
-    results = play_games(3, Game2048_env(), RandomPolicy())
+    results = play_games(3, Game2048Env(), RandomPolicy())
     assert len(results) == 3
     assert all(result.max_value >= 4 and result.valid_moves > 0 for result in results)

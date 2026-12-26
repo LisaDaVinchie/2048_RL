@@ -28,7 +28,11 @@ PARAMS = {
         "loss_kind": "mse",
         "representation_kind": "one_hot",
     },
-    "CNN_model": {"middle_channels": [8, 8, 8, 16], "kernel_sizes": [1, 3, 5], "padding": [1, 1, 1]},
+    "CNN_model": {
+        "middle_channels": [8, 8, 8, 16],
+        "kernel_sizes": [1, 3, 5],
+        "padding": [1, 1, 1],
+    },
     "Large_CNN": {"middle_channels": [16, 16, 16, 32], "kernel_sizes": [1, 2, 3, 4]},
     "Linear_model": {"middle_channels": [24, 20, 28]},
     "rewards": {"no_changes_penalty": 10},

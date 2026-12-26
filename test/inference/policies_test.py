@@ -4,8 +4,8 @@ import numpy as np
 import pytest
 import torch as th
 
-from agent_class import DQN_Agent
-from game_class import Game2048_env
+from agent_class import DQNAgent
+from game_class import Game2048Env
 from inference.play import play_game
 from inference.policies.agent import AgentPolicy
 from inference.policies.base import BasePolicy
@@ -21,10 +21,10 @@ def test_random_policy_chooses_every_action():
 
 @pytest.mark.parametrize("kind", ["cnn", "large_cnn", "linear"])
 def test_agent_policy_plays_in_eval_mode(params_path, kind):
-    agent = DQN_Agent(params_path, build_model(params_path, kind))
+    agent = DQNAgent(params_path, build_model(params_path, kind))
     policy = AgentPolicy(agent, build_representation("one_hot", agent.n_channels))
     assert not agent.model.training
-    result = play_game(Game2048_env(), policy, fallback=RandomPolicy())
+    result = play_game(Game2048Env(), policy, fallback=RandomPolicy())
     assert set(result.actions) <= {0, 1, 2, 3}
 
 def test_base_policy_is_abstract():

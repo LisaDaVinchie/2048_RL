@@ -5,8 +5,8 @@ from pathlib import Path
 from time import time
 from typing import Sequence
 
-from agent_class import DQN_Agent
-from game_class import Game2048_env
+from agent_class import DQNAgent
+from game_class import Game2048Env
 from model.factory import build_model
 from training.builders import build_loss, build_optimizer
 from training.results_writer import write_results
@@ -34,11 +34,11 @@ def build_trainer(params_path: Path) -> Trainer:
     model = build_model(params_path, config["model_kind"])
     loss_function = build_loss(config["loss_kind"])
     optimizer = build_optimizer(config["learning_rate"], config["optimizer_kind"], model)
-    agent = DQN_Agent(params_path, model, loss_function, optimizer)
+    agent = DQNAgent(params_path, model, loss_function, optimizer)
 
     return Trainer(
         agent           = agent,
-        game_env        = Game2048_env(size=agent.grid_size),
+        game_env        = Game2048Env(size=agent.grid_size),
         encode_function = build_representation(config["representation_kind"], agent.n_channels),
         print_every     = config["print_every"]
     )

@@ -7,6 +7,8 @@ from typing import Sequence
 import torch as th
 from torch import nn
 
+from utils.import_params_json import resolve
+
 from .base import BaseModel
 from .blocks import ConvBlock
 
@@ -25,31 +27,21 @@ class ConvolutionalModel(BaseModel):
     default_middle_channels = (16, 32, 64, 128)
     min_middle_channels = 2
 
-    # pylint: disable-next=too-many-arguments,too-many-positional-arguments
     def __init__(
         self,
         params_path: Path,
-        grid_size: int = None,
-        action_size: int = None,
-        n_channels: int = None,
-        middle_channels: Sequence[int] = None,
+        *,
         kernel_sizes: Sequence[int] = None,
         padding: Sequence[int] = None,
-        representation_kind: str = None
+        **kwargs
     ):
-        super().__init__(
-            params_path         = params_path,
-            grid_size           = grid_size,
-            action_size         = action_size,
-            n_channels          = n_channels,
-            middle_channels     = middle_channels,
-            representation_kind = representation_kind
-        )
+        """The other arguments are the ones of BaseModel"""
+        super().__init__(params_path, **kwargs)
 
-        self.kernel_sizes = self._resolve(
+        self.kernel_sizes = resolve(
             kernel_sizes, self._model_params, "kernel_sizes", (2, 2, 2)
         )
-        self.padding = self._resolve(padding, self._model_params, "padding", (1, 1, 1))
+        self.padding = resolve(padding, self._model_params, "padding", (1, 1, 1))
         self.strides = [1] * len(self.kernel_sizes)
 
         final_grid_size = (

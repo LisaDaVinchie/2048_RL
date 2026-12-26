@@ -5,8 +5,8 @@ from typing import Callable
 
 import numpy as np
 
-from agent_class import DQN_Agent
-from game_class import Game2048_env
+from agent_class import DQNAgent
+from game_class import Game2048Env
 from utils.training_history import TrainingHistory
 
 # Added to the reward of a move that leaves the grid unchanged
@@ -26,8 +26,8 @@ class Trainer:
 
     def __init__(
             self,
-            agent: DQN_Agent,
-            game_env: Game2048_env,
+            agent: DQNAgent,
+            game_env: Game2048Env,
             encode_function: Callable[[np.ndarray], np.ndarray],
             print_every: int = 10
         ):

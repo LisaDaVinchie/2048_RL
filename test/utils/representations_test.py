@@ -1,3 +1,5 @@
+"""Tests of the encodings of the grid"""
+
 import unittest
 import numpy as np
 
@@ -6,18 +8,21 @@ from utils.representations import (
 )
 
 class Test2048Encoding(unittest.TestCase):
+    """Group of tests sharing the same setup"""
+
     def setUp(self):
+        """Set up what the tests share"""
         self.test_grid = np.array([[0, 2, 4, 8],
              [16, 32, 64, 128],
              [256, 512, 1024, 2048],
              [0, 0, 2, 4]])  # Shape: [4, 4]
         self.n_channels = int(np.log2(self.test_grid.max())) + 2
-    
+
     def test_to_one_hot_shape(self):
         one_hot_encoded = to_one_hot(self.test_grid, self.n_channels)
         expected_shape = (self.n_channels, 4, 4)
         self.assertEqual(one_hot_encoded.shape, expected_shape)
-    
+
     def test_from_one_hot(self):
         one_hot_encoded = to_one_hot(self.test_grid, self.n_channels)
         decoded_grid = from_one_hot(one_hot_encoded)

@@ -21,8 +21,8 @@ def read_data(file_path: Path) -> TrainingHistory:
 
     return history
 
-# Find the path with the greatest index
 def find_latest_file(basepath: Path, result_file_ext: str = ".txt") -> list:
+    """Return the results file with the greatest index, and the index"""
     directory = basepath.parent
     basename = basepath.stem
     max_index = -1

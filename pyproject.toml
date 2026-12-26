@@ -32,3 +32,10 @@ all = ["2048-rl[dev]"]
 [tool.pytest.ini_options]
 testpaths = ["test"]
 pythonpath = ["src"]
+
+[tool.pylint.main]
+source-roots = ["src"]
+
+[tool.pylint.basic]
+# The name of a test says what it checks
+no-docstring-rgx = "^_|^test_"

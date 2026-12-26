@@ -6,7 +6,7 @@ from typing import List, Sequence
 
 import numpy as np
 
-from game_class import Game2048_env
+from game_class import Game2048Env
 from inference.play import GameResult, play_games
 from inference.policies.factory import build_policy
 from utils.import_params_json import read_json
@@ -37,7 +37,7 @@ def main(argv: Sequence[str] = None) -> None:
 
     agent_policy = build_policy("agent", params_path=args.params, weights_path=args.weights)
     random_policy = build_policy("random")
-    game_env = Game2048_env(size=read_json(args.params)["agent"]["grid_size"])
+    game_env = Game2048Env(size=read_json(args.params)["agent"]["grid_size"])
 
     print_summary(
         "Agent", play_games(args.n_games, game_env, agent_policy, fallback=random_policy)

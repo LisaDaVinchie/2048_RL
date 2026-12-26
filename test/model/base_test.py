@@ -64,7 +64,9 @@ def test_number_of_layers_follows_middle_channels(params_path, kind, middle_chan
     assert list(dict.fromkeys(name.split(".")[0] for name in model.state_dict())) == layers
     assert model(th.rand(2, 12, 4, 4)).shape == (2, 4)
 
-@pytest.mark.parametrize("kind, middle_channels", [("linear", []), ("cnn", [8]), ("large_cnn", [8])])
+@pytest.mark.parametrize("kind, middle_channels", [
+    ("linear", []), ("cnn", [8]), ("large_cnn", [8])
+])
 def test_too_few_middle_channels_are_rejected(params_path, kind, middle_channels):
     with pytest.raises(ValueError, match="at least"):
         MODELS[kind](params_path, middle_channels=middle_channels)
