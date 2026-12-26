@@ -5,13 +5,13 @@ from typing import Dict, Type
 
 from .base import BaseModel
 from .cnn import ConvolutionalModel
-from .large_cnn import Large_CNN
+from .large_cnn import LargeCNN
 from .linear import LinearModel
 
 MODELS: Dict[str, Type[BaseModel]] = {
     "cnn": ConvolutionalModel,
     "linear": LinearModel,
-    "large_cnn": Large_CNN,
+    "large_cnn": LargeCNN,
 }
 
 def build_model(params_file_path: Path, model_kind: str) -> BaseModel:

@@ -5,7 +5,7 @@ import json
 
 import torch as th
 
-from model.large_cnn import Large_CNN
+from model.large_cnn import LargeCNN
 
 class TestLargeCNNModel(unittest.TestCase):
     def setUp(self):
@@ -30,7 +30,7 @@ class TestLargeCNNModel(unittest.TestCase):
         self.temp_json.close()  # Close the file to ensure it's written and available
         self.params_path = Path(self.temp_json.name).resolve()  # Use absolute path
         
-        self.model = Large_CNN(params_path=self.params_path)
+        self.model = LargeCNN(params_path=self.params_path)
     
     def tearDown(self):
         """Delete the temporary JSON file after tests."""

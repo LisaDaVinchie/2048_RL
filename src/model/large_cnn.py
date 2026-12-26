@@ -11,7 +11,7 @@ from .base import BaseModel
 from .blocks import ConcatenatedConvBlock
 
 
-class Large_CNN(BaseModel):  # pylint: disable=invalid-name
+class LargeCNN(BaseModel):
     """Three concatenated convolutional blocks followed by two dense layers.
 
     Each of the first three `middle_channels` must be divisible by the number of kernels.
