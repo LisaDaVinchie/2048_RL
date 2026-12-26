@@ -58,21 +58,18 @@ class Trainer:
     def play_episode(self) -> EpisodeStats:
         """Play a game, storing its moves in the replay buffer of the agent.
 
-        The move that ends the game is counted, but neither stored nor rewarded.
+        The move that ends the game is stored as terminal: nothing comes after it.
         """
         stats = EpisodeStats()
         state = self.game_env.reset()
         encoded_state = self.encode_function(state)
+        done = False
 
-        while True:
+        while not done:
             action, _ = self.agent.choose_action(encoded_state, training=True)
             next_state, done, reward = self.game_env.step(state, action)
 
-            if done:
-                stats.valid_moves += 1
-                return stats
-
-            if np.array_equal(next_state, state):
+            if not done and np.array_equal(next_state, state):
                 reward += NO_CHANGES_REWARD
                 stats.useless_moves += 1
             else:
@@ -84,6 +81,8 @@ class Trainer:
             stats.max_value = max(stats.max_value, np.max(next_state))
             stats.total_reward += reward
             state, encoded_state = next_state, encoded_next_state
+
+        return stats
 
     def _record(self, history: TrainingHistory, stats: EpisodeStats) -> None:
         """Add an episode to the history"""

@@ -13,16 +13,22 @@ def fixture_trainer(params_path):
 
 def test_episode_fills_the_replay_buffer(trainer):
     stats = trainer.play_episode()
-    # The move that ends the game is not stored
-    assert len(trainer.agent.replay_buffer) == stats.useless_moves + stats.valid_moves - 1
+    assert len(trainer.agent.replay_buffer) == stats.useless_moves + stats.valid_moves
     state, action, _, next_state, done = trainer.agent.replay_buffer[0]
     assert state.shape == next_state.shape == (12, 4, 4)
     assert action in range(4)
     assert not done
 
+def test_only_the_last_move_is_terminal(trainer):
+    trainer.play_episode()
+    dones = [experience[4] for experience in trainer.agent.replay_buffer]
+    assert dones == [False] * (len(dones) - 1) + [True]
+    # The move that ends the game has no penalty
+    assert trainer.agent.replay_buffer[-1][2] == 0
+
 def test_useless_moves_are_penalised(trainer):
     stats = trainer.play_episode()
-    useless = [e for e in trainer.agent.replay_buffer if np.array_equal(e[0], e[3])]
+    useless = [e for e in trainer.agent.replay_buffer if np.array_equal(e[0], e[3]) and not e[4]]
     assert len(useless) == stats.useless_moves
     assert all(experience[2] == NO_CHANGES_REWARD for experience in useless)
 
