@@ -37,3 +37,15 @@ too short. The networks built from the current `params.json` are unchanged.
 The policies are now classes inheriting from `BasePolicy`, in the `inference.policies` package,
 and are built by name with `build_policy`. Each policy declares only the inputs it needs. The
 game loop depends only on `BasePolicy`; the command line of `inference.run_agent` is unchanged.
+
+Pylint is configured in `pyproject.toml` and gives 10/10. Renamed: `DQN_Agent` to `DQNAgent`,
+`Game2048_env` to `Game2048Env`, `exponential` and `multiply` to `ExponentialDecay` and
+`MultiplicativeDecay`. Results of a seeded run are unchanged.
+
+Changes to the training, solving two of the known issues above:
+
+- The move that ends a game is stored in the replay buffer as terminal, without a penalty.
+- The penalty for a move that changes nothing is `no_changes_penalty` in `params.json`.
+
+No full training has been run with these changes yet. The game detects its end one move late: in
+300 random games, the last move was always played on a grid that was already lost.

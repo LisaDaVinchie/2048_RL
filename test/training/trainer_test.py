@@ -4,7 +4,6 @@ import numpy as np
 import pytest
 
 from training.train_agent import build_trainer
-from training.trainer import NO_CHANGES_REWARD
 
 @pytest.fixture(name="trainer")
 def fixture_trainer(params_path):
@@ -30,7 +29,7 @@ def test_useless_moves_are_penalised(trainer):
     stats = trainer.play_episode()
     useless = [e for e in trainer.agent.replay_buffer if np.array_equal(e[0], e[3]) and not e[4]]
     assert len(useless) == stats.useless_moves
-    assert all(experience[2] == NO_CHANGES_REWARD for experience in useless)
+    assert all(experience[2] == -7 for experience in useless)
 
 def test_train_records_every_episode(trainer):
     history = trainer.train(3)

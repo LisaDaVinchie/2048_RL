@@ -29,7 +29,8 @@ def parse_args(argv: Sequence[str] = None) -> argparse.Namespace:
 
 def build_trainer(params_path: Path) -> Trainer:
     """Build the model, the agent and the game described by the parameters file"""
-    config = read_json(params_path)["training"]
+    params = read_json(params_path)
+    config = params["training"]
 
     model = build_model(params_path, config["model_kind"])
     loss_function = build_loss(config["loss_kind"])
@@ -37,10 +38,11 @@ def build_trainer(params_path: Path) -> Trainer:
     agent = DQNAgent(params_path, model, loss_function, optimizer)
 
     return Trainer(
-        agent           = agent,
-        game_env        = Game2048Env(size=agent.grid_size),
-        encode_function = build_representation(config["representation_kind"], agent.n_channels),
-        print_every     = config["print_every"]
+        agent              = agent,
+        game_env           = Game2048Env(size=agent.grid_size),
+        encode_function    = build_representation(config["representation_kind"], agent.n_channels),
+        print_every        = config["print_every"],
+        no_changes_penalty = params["rewards"]["no_changes_penalty"]
     )
 
 def main(argv: Sequence[str] = None) -> None:

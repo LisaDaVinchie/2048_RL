@@ -9,9 +9,6 @@ from agent_class import DQNAgent
 from game_class import Game2048Env
 from utils.training_history import TrainingHistory
 
-# Added to the reward of a move that leaves the grid unchanged
-NO_CHANGES_REWARD = -10
-
 @dataclass
 class EpisodeStats:
     """What happened in one game"""
@@ -29,12 +26,16 @@ class Trainer:
             agent: DQNAgent,
             game_env: Game2048Env,
             encode_function: Callable[[np.ndarray], np.ndarray],
-            print_every: int = 10
+            *,
+            print_every: int = 10,
+            no_changes_penalty: int = 10
         ):
         self.agent = agent
         self.game_env = game_env
         self.encode_function = encode_function
         self.print_every = print_every
+        # Subtracted from the reward of a move that leaves the grid unchanged
+        self.no_changes_penalty = no_changes_penalty
 
     def train(self, n_episodes: int) -> TrainingHistory:
         """Train the agent for the given number of episodes"""
@@ -70,7 +71,7 @@ class Trainer:
             next_state, done, reward = self.game_env.step(state, action)
 
             if not done and np.array_equal(next_state, state):
-                reward += NO_CHANGES_REWARD
+                reward -= self.no_changes_penalty
                 stats.useless_moves += 1
             else:
                 stats.valid_moves += 1
