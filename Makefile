@@ -29,7 +29,11 @@ FINAL_RESULT_PATH = $(DATA_FOLDER)/$(FINAL_RESULT_BASENAME)_$(IDX)$(RESULT_FILE_
 GRID_FILE_PATH = $(GRID_FILE_BASENAME)_$(IDX).txt
 WEIGHTS_FILE_PATH = $(WEIGHTS_FOLDER)/$(WEIGHTS_BASENAME)_$(IDX)$(WEIGHTS_EXT)
 
-.PHONY: config train test plot help
+# Weights and number of games used by the play target
+WEIGHTS ?= $(WEIGHTS_FOLDER)/$(WEIGHTS_BASENAME)_171$(WEIGHTS_EXT)
+N_GAMES ?= 100
+
+.PHONY: config train play test plot help
 
 config:
 	@echo "Configuring paths..."
@@ -48,15 +52,19 @@ config:
 
 train: config
 	@echo "Training model..."
-	$(PYTHON) $(SRC_FOLDER)/train_agent.py --params $(PARAMS_FILE) --paths $(PATHS_FILE)
+	PYTHONPATH=$(SRC_FOLDER) $(PYTHON) -m training.train_agent --params $(PARAMS_FILE) --paths $(PATHS_FILE)
+
+play:
+	@echo "Playing with the trained agent..."
+	PYTHONPATH=$(SRC_FOLDER) $(PYTHON) -m inference.run_agent --params $(PARAMS_FILE) --weights $(WEIGHTS) --n-games $(N_GAMES) --compare-random
 
 test:
 	@echo "Running tests..."
-	$(PYTHON) -m unittest discover -s $(TEST_FOLDER) -p "*_test.py"
+	$(PYTHON) -m pytest $(TEST_FOLDER)
 
 plot: config
 	@echo "Plotting results..."
-	$(PYTHON) $(SRC_FOLDER)/plot_results.py --paths $(PATHS_FILE)
+	PYTHONPATH=$(SRC_FOLDER) $(PYTHON) -m training.plot_results --paths $(PATHS_FILE)
 
 help:
 	@echo "Usage: make [target]"
@@ -67,6 +75,5 @@ help:
 	@echo "  test: Run tests"
 	@echo "  help: Show this help message"
 	@echo "  plot: Plot results"
-	@echo "  random: Run random agent"
-	@echo "  autoplay: Run autoplay agent"
+	@echo "  play: Play with trained weights and compare with random moves (WEIGHTS=..., N_GAMES=...)"
 	@echo ""

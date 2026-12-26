@@ -1,0 +1,31 @@
+# Log
+
+## 2026-12-26
+
+Refactor into packages: `model`, `training`, `inference`, with shared helpers in `utils`.
+
+- **Models:** abstract `BaseModel`, one file per model, each configured by its own section of
+  `params.json`. `CNN_model` is now `ConvolutionalModel` and accepts any number of layers.
+  `weights_171.pth` still loads.
+- **Fixed:**
+  - `LinearModel` and `Large_CNN` were configured by the `CNN_model` section.
+  - The convolutions of `Large_CNN` were neither trained nor saved, and its dropout stayed on
+    in eval mode.
+  - The exponential epsilon decay crashed once epsilon reached its minimum.
+  - Episodes without a training step wrote `None` as loss, which the plots could not read.
+- **Compatibility:** `Large_CNN` and `LinearModel` weights saved before today do not load anymore.
+- **Check:** with the same seeds, 6 episodes of the CNN give the same results and weights before
+  and after the refactor.
+- **Inference:** the demo notebook played with the model in training mode. Average score of
+  `weights_171.pth` over 150 games (± standard error):
+
+  | Player | Average score |
+  | --- | --- |
+  | Agent, eval mode (now used) | 1862 ± 71 |
+  | Agent, training mode (before) | 1275 ± 43 |
+  | Random moves | 1164 ± 47 |
+
+- **Known issues:**
+  - The move that ends a game is never stored in the replay buffer.
+  - `no_changes_penalty` has no effect: the penalty is fixed at -10.
+  - The `raw` and `log2` representations only work with the linear model.
