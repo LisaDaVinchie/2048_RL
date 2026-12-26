@@ -10,7 +10,7 @@ import torch as th
 from torch import nn
 
 from utils.import_params_json import load_config, resolve
-from training.epsilon_update import ExponentialDecay, MultiplicativeDecay
+from agent.epsilon_update import ExponentialDecay, MultiplicativeDecay
 
 # Every hyperparameter can be overridden by an argument and is kept as an attribute:
 # grouping them would change how the parameters file is organised

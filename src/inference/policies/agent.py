@@ -5,7 +5,7 @@ from typing import Callable
 
 import numpy as np
 
-from agent_class import DQNAgent
+from agent.dqn_agent import DQNAgent
 from model.factory import build_model
 from utils.import_params_json import read_json
 from utils.representations import build_representation

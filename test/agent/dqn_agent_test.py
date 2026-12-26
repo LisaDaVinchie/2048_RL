@@ -7,7 +7,7 @@ import pytest
 import torch as th
 from torch import nn, optim
 
-from agent_class import DQNAgent
+from agent.dqn_agent import DQNAgent
 
 AGENT_PARAMS = {
     "grid_size": 4,

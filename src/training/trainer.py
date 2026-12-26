@@ -5,7 +5,7 @@ from typing import Callable
 
 import numpy as np
 
-from agent_class import DQNAgent
+from agent.dqn_agent import DQNAgent
 from game.env import Game2048Env
 from utils.training_history import TrainingHistory
 

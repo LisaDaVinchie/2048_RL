@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 import torch as th
 
-from agent_class import DQNAgent
+from agent.dqn_agent import DQNAgent
 from game.env import Game2048Env
 from inference.play import play_game
 from inference.policies.agent import AgentPolicy

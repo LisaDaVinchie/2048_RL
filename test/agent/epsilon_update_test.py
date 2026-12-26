@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-from training.epsilon_update import ExponentialDecay, MultiplicativeDecay
+from agent.epsilon_update import ExponentialDecay, MultiplicativeDecay
 
 def test_multiply(params_path):
     assert MultiplicativeDecay(params_path).update(0.5, episode=3) == pytest.approx(0.45)
