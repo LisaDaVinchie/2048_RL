@@ -3,6 +3,9 @@ venv*
 bash_scripts/
 src/params.json
 
+CLAUDE.md
+.claude/*
+
 
 #--------TEMPLATE--------
 
