@@ -47,5 +47,8 @@ Changes to the training, solving two of the known issues above:
 - The move that ends a game is stored in the replay buffer as terminal, without a penalty.
 - The penalty for a move that changes nothing is `no_changes_penalty` in `params.json`.
 
-No full training has been run with these changes yet. The game detects its end one move late: in
-300 random games, the last move was always played on a grid that was already lost.
+- `Game2048Env.step` checks if the game is over after adding the new tile. Before, it noticed one
+  move late: in 300 random games, the last move was always played on a grid that was already lost.
+  Scores do not change, and each game is one move shorter.
+
+No full training has been run with these changes yet.

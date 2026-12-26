@@ -109,12 +109,10 @@ class Game2048Env:
 
         # Calculate the new grid after the move
         new_grid, merge_reward = self._move(old_grid, action)
-        # Check if the game is over
-        is_game_over = self.is_game_over(new_grid)
 
-        # Check if the grid has changed
+        # A new tile appears only if the grid has changed
         if not np.array_equal(old_grid, new_grid):
-            # If the grid has changed, add a new tile and check if the game is over
             new_grid = self._add_new_tile(new_grid)
 
-        return new_grid, is_game_over, merge_reward
+        # The new tile can be the one that leaves no moves: check after adding it
+        return new_grid, self.is_game_over(new_grid), merge_reward

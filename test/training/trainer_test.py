@@ -22,8 +22,10 @@ def test_only_the_last_move_is_terminal(trainer):
     trainer.play_episode()
     dones = [experience[4] for experience in trainer.agent.replay_buffer]
     assert dones == [False] * (len(dones) - 1) + [True]
-    # The move that ends the game has no penalty
-    assert trainer.agent.replay_buffer[-1][2] == 0
+    # The move that ends the game changed the grid, so it has no penalty
+    state, _, reward, next_state, _ = trainer.agent.replay_buffer[-1]
+    assert not np.array_equal(state, next_state)
+    assert reward >= 0
 
 def test_useless_moves_are_penalised(trainer):
     stats = trainer.play_episode()

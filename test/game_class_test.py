@@ -74,6 +74,18 @@ class TestGame2048Env(unittest.TestCase):
         _, game_over, _ = self.env.step(old_grid, 0)
         self.assertEqual(game_over, True)  # The game should be over
 
+    def test_step_game_over_after_new_tile(self):
+        """Test if the game ends as soon as the new tile leaves no moves."""
+        # Moving left frees only the last cell of the first row: 2 or 4 there cannot be merged
+        old_grid = np.array([[0, 8, 16, 32],
+                             [16, 32, 64, 128],
+                             [32, 64, 128, 256],
+                             [64, 128, 256, 512]])
+        new_grid, game_over, reward = self.env.step(old_grid, 2)
+        self.assertIn(new_grid[0, 3], (2, 4))
+        self.assertTrue(game_over)
+        self.assertEqual(reward, 0)
+
     def test_merge_tiles(self):
         """Test if the _merge_tiles method correctly merges tiles."""
         line = np.array([2, 2, 0, 4])
