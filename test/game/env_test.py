@@ -5,7 +5,7 @@
 import unittest
 import numpy as np
 
-from game_class import Game2048Env
+from game.env import Game2048Env
 
 class TestGame2048Env(unittest.TestCase):
     """Group of tests sharing the same setup"""

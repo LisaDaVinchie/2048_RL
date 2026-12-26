@@ -6,7 +6,7 @@ from typing import List, Sequence
 
 import numpy as np
 
-from game_class import Game2048Env
+from game.env import Game2048Env
 from inference.play import GameResult, play_games
 from inference.policies.factory import build_policy
 from utils.import_params_json import read_json

@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from game_class import Game2048Env
+from game.env import Game2048Env
 from inference.play import play_game, play_games
 from inference.policies.base import BasePolicy
 from inference.policies.random import RandomPolicy

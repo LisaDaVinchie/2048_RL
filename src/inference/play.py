@@ -5,7 +5,7 @@ from typing import List
 
 import numpy as np
 
-from game_class import Game2048Env
+from game.env import Game2048Env
 from inference.policies.base import BasePolicy
 
 @dataclass

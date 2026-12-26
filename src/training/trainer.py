@@ -6,7 +6,7 @@ from typing import Callable
 import numpy as np
 
 from agent_class import DQNAgent
-from game_class import Game2048Env
+from game.env import Game2048Env
 from utils.training_history import TrainingHistory
 
 @dataclass

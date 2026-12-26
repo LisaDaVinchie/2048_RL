@@ -6,7 +6,7 @@ from time import time
 from typing import Sequence
 
 from agent_class import DQNAgent
-from game_class import Game2048Env
+from game.env import Game2048Env
 from model.factory import build_model
 from training.builders import build_loss, build_optimizer
 from training.results_writer import write_results
