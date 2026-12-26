@@ -55,3 +55,11 @@ No full training has been run with these changes yet.
 
 The `raw` and `log2` representations now work with the convolutional models too: the encoded grids
 have a channel dimension. This solves the last of the known issues above.
+
+New layout, without changes in behaviour:
+
+- `params.json` and `paths.json` are in `config/`, no longer in `src/`.
+- `agent_class.py` is now `agent/dqn_agent.py`, and `game_class.py` is now `game/env.py`. The
+  names of the classes are unchanged.
+- `epsilon_update.py` moved from `training` to `agent`, its only user: `agent` and `training`
+  no longer import each other.
