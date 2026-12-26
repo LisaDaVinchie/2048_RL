@@ -5,7 +5,9 @@ from tempfile import NamedTemporaryFile
 
 import torch as th
 
-from model.models import CNN_model
+from model.cnn import ConvolutionalModel
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 class TestCNNModel(unittest.TestCase):
 
@@ -15,8 +17,7 @@ class TestCNNModel(unittest.TestCase):
             "CNN_model": {
                 "middle_channels": [64, 64, 64, 128],
                 "kernel_sizes": [3, 4, 3],
-                "padding": [1, 1, 1],
-                "softmax": False
+                "padding": [1, 1, 1]
             },
             "agent":{
                 "action_size": 4,
@@ -32,7 +33,7 @@ class TestCNNModel(unittest.TestCase):
         self.temp_json.close()  # Close the file to ensure it's written and available
         self.params_path = Path(self.temp_json.name).resolve()  # Use absolute path
         
-        self.model = CNN_model(params_path=self.params_path)
+        self.model = ConvolutionalModel(params_path=self.params_path)
 
         self.batch_size = 10
         possible_values = [0, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048]
@@ -56,7 +57,6 @@ class TestCNNModel(unittest.TestCase):
         self.assertEqual(self.model.middle_channels, [64, 64, 64, 128])
         self.assertEqual(self.model.kernel_sizes, [3, 4, 3])
         self.assertEqual(self.model.padding, [1, 1, 1])
-        self.assertFalse(self.model.softmax)
         
     def test_forward_pass(self):
         """Test if the forward pass of the model works correctly"""
@@ -66,23 +66,35 @@ class TestCNNModel(unittest.TestCase):
         # Check if the output shape is correct
         self.assertEqual(output.shape, (self.batch_size, self.model.action_size))
         
-        # Check if the output is a probability distribution (if softmax is True)
-        if self.model.softmax:
-            self.assertTrue(th.allclose(output.sum(dim=1), th.ones(self.batch_size)))
-        
     def test_invalid_kernel_size(self):
         # Test if the model raises an error for invalid kernel sizes
-        self.model = CNN_model(params_path=self.params_path)
+        self.model = ConvolutionalModel(params_path=self.params_path)
         with self.assertRaises(ValueError):
-            model1 = CNN_model(
+            ConvolutionalModel(
                 params_path=self.params_path,
                 grid_size=self.model.grid_size,
                 action_size=self.model.action_size,
                 middle_channels=self.model.middle_channels,
                 kernel_sizes=(10, 10, 10),  # Invalid kernel sizes
-                padding=self.model.padding,
-                softmax=self.model.softmax
+                padding=self.model.padding
             )
+
+    def test_number_of_layers_follows_the_config(self):
+        """Test a model with two convolutions instead of three"""
+        model = ConvolutionalModel(
+            self.params_path, middle_channels=(8, 6, 10), kernel_sizes=(3, 3), padding=(1, 1)
+        )
+        self.assertEqual(model.conv_block.n_layers, 2)
+        self.assertEqual(model(self.input_tensor).shape, (self.batch_size, 4))
+
+    def test_loads_the_published_weights(self):
+        """Weights saved before the convolutions were grouped in a block must still load"""
+        weights = th.load(REPO_ROOT / "data/weights/weights_171.pth", map_location="cpu")
+        model = ConvolutionalModel(REPO_ROOT / "src/params.json")
+        model.load_state_dict(weights)
+        self.assertTrue(th.equal(model.conv_block.conv2.weight, weights["conv2.weight"]))
+        # What the model saves now can be loaded back
+        ConvolutionalModel(REPO_ROOT / "src/params.json").load_state_dict(model.state_dict())
 
 if __name__ == "__main__":
     unittest.main()

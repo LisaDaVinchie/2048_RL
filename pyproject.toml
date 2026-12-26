@@ -28,3 +28,7 @@ dev = [
 ]
 
 all = ["2048-rl[dev]"]
+
+[tool.pytest.ini_options]
+testpaths = ["test"]
+pythonpath = ["src"]

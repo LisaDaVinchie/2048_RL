@@ -5,7 +5,7 @@ import json
 
 import torch as th
 
-from model.models import Large_CNN
+from model.large_cnn import Large_CNN
 
 class TestLargeCNNModel(unittest.TestCase):
     def setUp(self):

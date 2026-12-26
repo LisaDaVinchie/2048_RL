@@ -10,19 +10,8 @@ from utils.import_params_json import load_config, read_json
 # from utils.visualize_game import print_grid # Optionally print the grid
 from utils.representations import to_one_hot, to_log2
 from agent_class import DQN_Agent # Import the DQN_Agent class
-from model.models import CNN_model, LinearModel, Large_CNN # Import the neural network model class
+from model.factory import build_model
 from game_class import Game2048_env # Import the game class
-
-def build_model(params_file_path: Path, model_kind: str):
-    # Initialise the model
-    if model_kind == "linear":
-        return LinearModel(params_file_path)
-    if model_kind == "cnn":
-        return CNN_model(params_file_path)
-    if model_kind == "large_cnn":
-        return Large_CNN(params_file_path)
-
-    raise ValueError("Invalid model kind")
 
 def build_loss(kind: str):
     if kind == "mse":

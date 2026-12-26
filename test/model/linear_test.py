@@ -5,7 +5,7 @@ import json
 
 import torch as th
 
-from model.models import LinearModel
+from model.linear import LinearModel
 
 class TestLinearModel(unittest.TestCase):
     def setUp(self):
