@@ -6,7 +6,7 @@ from typing import List
 import numpy as np
 
 from game_class import Game2048_env
-from inference.policies import Policy
+from inference.policies.base import BasePolicy
 
 @dataclass
 class GameResult:
@@ -18,7 +18,9 @@ class GameResult:
     valid_moves: int = 0
     actions: List[int] = field(default_factory=list)
 
-def play_game(game_env: Game2048_env, policy: Policy, fallback: Policy = None) -> GameResult:
+def play_game(
+        game_env: Game2048_env, policy: BasePolicy, fallback: BasePolicy = None
+    ) -> GameResult:
     """Play until the game is over.
 
     A deterministic policy that chooses a move leaving the grid unchanged would
@@ -29,13 +31,13 @@ def play_game(game_env: Game2048_env, policy: Policy, fallback: Policy = None) -
     done = False
 
     while not done:
-        action = policy(grid)
+        action = policy.choose_action(grid)
         next_grid, done, reward = game_env.step(grid, action)
 
         if not done and np.array_equal(grid, next_grid):
             result.useless_moves += 1
             if fallback is not None:
-                action = fallback(grid)
+                action = fallback.choose_action(grid)
                 next_grid, done, reward = game_env.step(grid, action)
         else:
             result.valid_moves += 1
@@ -48,7 +50,7 @@ def play_game(game_env: Game2048_env, policy: Policy, fallback: Policy = None) -
     return result
 
 def play_games(
-        n_games: int, game_env: Game2048_env, policy: Policy, fallback: Policy = None
+        n_games: int, game_env: Game2048_env, policy: BasePolicy, fallback: BasePolicy = None
     ) -> List[GameResult]:
     """Play the given number of games"""
     return [play_game(game_env, policy, fallback) for _ in range(n_games)]

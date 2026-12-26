@@ -6,23 +6,10 @@ from typing import List, Sequence
 
 import numpy as np
 
-from agent_class import DQN_Agent
 from game_class import Game2048_env
 from inference.play import GameResult, play_games
-from inference.policies import Policy, agent_policy, random_policy
-from model.factory import build_model
+from inference.policies.factory import build_policy
 from utils.import_params_json import read_json
-from utils.representations import build_representation
-
-def load_policy(params_path: Path, weights_path: Path) -> Policy:
-    """Build the agent described by the parameters file and load its weights"""
-    config = read_json(params_path)["training"]
-    agent = DQN_Agent(params_path, build_model(params_path, config["model_kind"]))
-    agent.load(weights_path)
-
-    return agent_policy(
-        agent, build_representation(config["representation_kind"], agent.n_channels)
-    )
 
 def print_summary(name: str, results: List[GameResult]) -> None:
     """Print the average score and how many games reached each maximum tile"""
@@ -48,10 +35,13 @@ def main(argv: Sequence[str] = None) -> None:
     if args.n_games < 1:
         parser.error("--n-games must be at least 1")
 
-    policy = load_policy(args.params, args.weights)
+    agent_policy = build_policy("agent", params_path=args.params, weights_path=args.weights)
+    random_policy = build_policy("random")
     game_env = Game2048_env(size=read_json(args.params)["agent"]["grid_size"])
 
-    print_summary("Agent", play_games(args.n_games, game_env, policy, fallback=random_policy))
+    print_summary(
+        "Agent", play_games(args.n_games, game_env, agent_policy, fallback=random_policy)
+    )
     if args.compare_random:
         print_summary("Random", play_games(args.n_games, game_env, random_policy))
 

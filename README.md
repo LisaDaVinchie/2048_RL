@@ -18,7 +18,7 @@ make play WEIGHTS=path/to/weights.pth N_GAMES=10
 The code in _src/_ is organised as follows, and the tests in _test/_ mirror it:
 - _model/_: the models (CNN, linear, large CNN), their abstract base class _BaseModel_ and the factory that builds them
 - _training/_: training loop, results writing and plotting
-- _inference/_: playing with a trained agent
+- _inference/_: playing with a trained agent; its _policies/_ package holds the policies (trained agent, random moves), their abstract base class _BasePolicy_ and the factory that builds them
 - _utils/_: shared helpers
 - _agent_class.py_ and _game_class.py_: the agent and the game, used by both training and inference
 

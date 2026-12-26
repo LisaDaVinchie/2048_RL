@@ -33,3 +33,7 @@ Refactor into packages: `model`, `training`, `inference`, with shared helpers in
 `LinearModel` and `LargeCNN` (renamed from `Large_CNN`) now build as many layers as
 `middle_channels` asks for, as `ConvolutionalModel` does. All the models reject a list that is
 too short. The networks built from the current `params.json` are unchanged.
+
+The policies are now classes inheriting from `BasePolicy`, in the `inference.policies` package,
+and are built by name with `build_policy`. Each policy declares only the inputs it needs. The
+game loop depends only on `BasePolicy`; the command line of `inference.run_agent` is unchanged.
