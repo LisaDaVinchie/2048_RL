@@ -7,6 +7,8 @@ import numpy as np
 class Game2048Env:
     """Rules of the game. The grid is kept by the caller, not by the environment"""
 
+    n_actions = 4
+
     def __init__(self, size: int=4, n_channels: int = 12):
         "Initialize grid size and grid"
         self.size = size
@@ -99,6 +101,13 @@ class Game2048Env:
                     return False
 
         return True
+
+    def valid_actions(self, grid: np.ndarray) -> np.ndarray:
+        """Tell for each action if it changes the grid. None does when the game is over"""
+        return np.array([
+            not np.array_equal(grid, self._move(grid, action)[0])
+            for action in range(self.n_actions)
+        ])
 
     def is_win(self, grid: np.ndarray) -> bool:
         """Check if the player has won the game"""

@@ -46,8 +46,5 @@
         "down": 1,
         "left": 2,
         "right": 3
-    },
-    "rewards": {
-        "no_changes_penalty": 10
     }
 }

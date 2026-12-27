@@ -5,7 +5,7 @@ from typing import Callable
 
 import numpy as np
 
-from agent.dqn_agent import DQNAgent
+from agent.dqn_agent import DQNAgent, Experience
 from game.env import Game2048Env
 from utils.training_history import TrainingHistory
 
@@ -27,15 +27,12 @@ class Trainer:
             game_env: Game2048Env,
             encode_function: Callable[[np.ndarray], np.ndarray],
             *,
-            print_every: int = 10,
-            no_changes_penalty: int = 10
+            print_every: int = 10
         ):
         self.agent = agent
         self.game_env = game_env
         self.encode_function = encode_function
         self.print_every = print_every
-        # Subtracted from the reward of a move that leaves the grid unchanged
-        self.no_changes_penalty = no_changes_penalty
 
     def train(self, n_episodes: int) -> TrainingHistory:
         """Train the agent for the given number of episodes"""
@@ -59,25 +56,32 @@ class Trainer:
     def play_episode(self) -> EpisodeStats:
         """Play a game, storing its moves in the replay buffer of the agent.
 
+        The agent chooses only among the moves that change the grid.
+
         The move that ends the game is stored as terminal: nothing comes after it.
         """
         stats = EpisodeStats()
         state = self.game_env.reset()
         encoded_state = self.encode_function(state)
+        valid_actions = self.game_env.valid_actions(state)
         done = False
 
         while not done:
-            action, _ = self.agent.choose_action(encoded_state, training=True)
+            action, _ = self.agent.choose_action(
+                encoded_state, training=True, valid_actions=valid_actions
+            )
             next_state, done, reward = self.game_env.step(state, action)
 
             if not done and np.array_equal(next_state, state):
-                reward -= self.no_changes_penalty
                 stats.useless_moves += 1
             else:
                 stats.valid_moves += 1
 
             encoded_next_state = self.encode_function(next_state)
-            self.agent.store_to_buffer(encoded_state, action, reward, encoded_next_state, done)
+            valid_actions = self.game_env.valid_actions(next_state)
+            self.agent.store_to_buffer(Experience(
+                encoded_state, action, reward, encoded_next_state, done, valid_actions
+            ))
 
             stats.max_value = max(stats.max_value, np.max(next_state))
             stats.total_reward += reward

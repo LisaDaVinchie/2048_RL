@@ -13,25 +13,24 @@ def fixture_trainer(params_path):
 def test_episode_fills_the_replay_buffer(trainer):
     stats = trainer.play_episode()
     assert len(trainer.agent.replay_buffer) == stats.useless_moves + stats.valid_moves
-    state, action, _, next_state, done = trainer.agent.replay_buffer[0]
-    assert state.shape == next_state.shape == (12, 4, 4)
-    assert action in range(4)
-    assert not done
+    experience = trainer.agent.replay_buffer[0]
+    assert experience.state.shape == experience.next_state.shape == (12, 4, 4)
+    assert experience.action in range(4)
+    assert not experience.done
+    assert experience.next_valid_actions.any()
 
 def test_only_the_last_move_is_terminal(trainer):
     trainer.play_episode()
-    dones = [experience[4] for experience in trainer.agent.replay_buffer]
+    dones = [experience.done for experience in trainer.agent.replay_buffer]
     assert dones == [False] * (len(dones) - 1) + [True]
-    # The move that ends the game changed the grid, so it has no penalty
-    state, _, reward, next_state, _ = trainer.agent.replay_buffer[-1]
-    assert not np.array_equal(state, next_state)
-    assert reward >= 0
+    assert not trainer.agent.replay_buffer[-1].next_valid_actions.any()
 
-def test_useless_moves_are_penalised(trainer):
+@pytest.mark.parametrize("epsilon", [0.0, 1.0])
+def test_every_move_changes_the_grid(trainer, epsilon):
+    trainer.agent.epsilon = epsilon
     stats = trainer.play_episode()
-    useless = [e for e in trainer.agent.replay_buffer if np.array_equal(e[0], e[3]) and not e[4]]
-    assert len(useless) == stats.useless_moves
-    assert all(experience[2] == -7 for experience in useless)
+    assert stats.useless_moves == 0
+    assert not any(np.array_equal(e.state, e.next_state) for e in trainer.agent.replay_buffer)
 
 def test_train_records_every_episode(trainer):
     history = trainer.train(3)

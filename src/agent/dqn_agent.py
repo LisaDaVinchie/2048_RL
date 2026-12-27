@@ -4,6 +4,7 @@ from collections import deque
 import random
 import copy
 from pathlib import Path
+from typing import NamedTuple
 
 import numpy as np
 import torch as th
@@ -12,6 +13,17 @@ from torch import nn
 from utils.import_params_json import load_config, resolve
 from agent.device import resolve_device
 from agent.epsilon_update import ExponentialDecay, MultiplicativeDecay
+
+class Experience(NamedTuple):
+    """A move and its outcome, with the encoded grids before and after it"""
+
+    state: np.ndarray
+    action: int
+    reward: int
+    next_state: np.ndarray
+    done: bool
+    # Tells for each action if it can be chosen in the next state
+    next_valid_actions: np.ndarray
 
 # Every hyperparameter can be overridden by an argument and is kept as an attribute:
 # grouping them would change how the parameters file is organised
@@ -82,14 +94,13 @@ class DQNAgent:  # pylint: disable=too-many-instance-attributes
         model_clone.eval()  # Set to eval mode
         return model_clone
 
-    def store_to_buffer(self, state: np.ndarray, action: int, reward: int, next_state: np.ndarray,
-                        done: bool):
-        """Store the experience to the replay buffer as (state, action, reward, next_state, done)"""
-        self.replay_buffer.append((state, action, reward, next_state, done))
+    def store_to_buffer(self, experience: Experience):
+        """Store the experience to the replay buffer"""
+        self.replay_buffer.append(experience)
 
     def _compute_q_values(self, minibatch: list) -> tuple[th.Tensor, th.Tensor]:
         """Compute the Q values of the actions taken and their targets"""
-        states, actions, rewards, next_states, dones = zip(*minibatch)
+        states, actions, rewards, next_states, dones, next_valid_actions = zip(*minibatch)
 
         states = th.tensor(np.array(states), dtype=th.float32, device=self.device)
         next_states = th.tensor(
@@ -97,11 +108,14 @@ class DQNAgent:  # pylint: disable=too-many-instance-attributes
         )
         actions = th.tensor(actions, dtype=th.int64, device=self.device)
         rewards = th.tensor(rewards, dtype=th.float32, device=self.device)
-        non_terminal_mask = 1 - th.tensor(dones, dtype=th.float32, device=self.device)
+        dones = th.tensor(dones, dtype=th.bool, device=self.device)
+        next_valid_actions = th.tensor(np.array(next_valid_actions), device=self.device)
 
         current_q_values = self.model(states).gather(1, actions.unsqueeze(1)).squeeze(1)
-        # There are no future rewards after a terminal state
-        next_q_values = self.target_model(next_states).max(dim=1)[0] * non_terminal_mask
+        # The best value the agent can really get: the other actions will not be chosen
+        next_q_values = self.target_model(next_states).masked_fill(~next_valid_actions, -th.inf)
+        # There are no future rewards, nor valid actions, after a terminal state
+        next_q_values = next_q_values.max(dim=1)[0].masked_fill(dones, 0.0)
 
         return current_q_values, rewards + self.gamma * next_q_values
 
@@ -127,19 +141,25 @@ class DQNAgent:  # pylint: disable=too-many-instance-attributes
         if episode % self.target_update_freq == 0:
             self._update_target_model_weights()
 
-    def choose_action(self, state: np.ndarray, training: bool=True):
+    def choose_action(self, state: np.ndarray, training: bool=True,
+                      valid_actions: np.ndarray = None):
         """Choose an exploration or exploitation based on the epsilon-greedy policy
-        and track if the action is exploration or exploitation"""
+        and track if the action is exploration or exploitation.
+
+        Only the actions marked in `valid_actions` can be chosen: all by default
+        """
+        if valid_actions is None:
+            valid_actions = np.ones(self.action_size, dtype=bool)
 
         if training and np.random.rand() <= self.epsilon:
-            # Exploration: return a random number between 0 and 4
-            action = np.random.choice(self.action_size)
+            # Exploration: return a random action
+            action = np.random.choice(np.flatnonzero(valid_actions))
             is_exploration = True
         else:
             # Exploitation: return the action with the highest Q value
             state = th.tensor(state, dtype=th.float32, device=self.device)
-            q_values = self.model(state.unsqueeze(0))
-            action = np.argmax(q_values.detach().cpu().numpy())
+            q_values = self.model(state.unsqueeze(0)).detach().cpu().numpy()
+            action = np.argmax(np.where(valid_actions, q_values, -np.inf))
             is_exploration = False
         return action, is_exploration
 

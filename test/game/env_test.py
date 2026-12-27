@@ -113,6 +113,17 @@ class TestGame2048Env(unittest.TestCase):
         game_over = self.env.is_game_over(grid)
         self.assertTrue(game_over)  # The game should be over
 
+    def test_valid_actions(self):
+        """Test if only the moves that change the grid are valid."""
+        grid = np.array([[2, 4, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]])
+        # Up and left leave the tiles where they are
+        self.assertEqual(self.env.valid_actions(grid).tolist(), [False, True, False, True])
+
+    def test_no_valid_actions_when_the_game_is_over(self):
+        """Test if there are no valid moves on a lost grid."""
+        grid = np.array([[2, 4, 2, 4], [4, 2, 4, 2], [2, 4, 2, 4], [4, 2, 4, 2]])
+        self.assertFalse(self.env.valid_actions(grid).any())
+
     def test_add_new_tile(self):
         """Test if a new tile is added correctly to the grid."""
         grid = np.array([[0, 3, 0, 0],

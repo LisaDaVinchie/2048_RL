@@ -35,7 +35,6 @@ PARAMS = {
     },
     "Large_CNN": {"middle_channels": [16, 16, 16, 32], "kernel_sizes": [1, 2, 3, 4]},
     "Linear_model": {"middle_channels": [24, 20, 28]},
-    "rewards": {"no_changes_penalty": 7},
 }
 
 @pytest.fixture(name="write_params")

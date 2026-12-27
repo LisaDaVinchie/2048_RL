@@ -22,10 +22,14 @@ def test_random_policy_chooses_every_action():
 @pytest.mark.parametrize("kind", ["cnn", "large_cnn", "linear"])
 def test_agent_policy_plays_in_eval_mode(params_path, kind):
     agent = DQNAgent(params_path, build_model(params_path, kind))
-    policy = AgentPolicy(agent, build_representation("one_hot", agent.n_channels))
+    env = Game2048Env()
+    policy = AgentPolicy(
+        agent, build_representation("one_hot", agent.n_channels), env.valid_actions
+    )
     assert not agent.model.training
-    result = play_game(Game2048Env(), policy, fallback=RandomPolicy())
+    result = play_game(env, policy)
     assert set(result.actions) <= {0, 1, 2, 3}
+    assert result.useless_moves == 0
 
 def test_base_policy_is_abstract():
     with pytest.raises(TypeError):

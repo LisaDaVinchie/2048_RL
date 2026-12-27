@@ -7,7 +7,7 @@ import pytest
 import torch as th
 from torch import nn, optim
 
-from agent.dqn_agent import DQNAgent
+from agent.dqn_agent import DQNAgent, Experience
 
 AGENT_PARAMS = {
     "grid_size": 4,
@@ -55,9 +55,10 @@ def fill_buffer(agent, n_experiences, done=False, reward=None):
     for _ in range(n_experiences):
         state, next_state = np.random.randn(2, 1, 4, 4)
         action = np.random.randint(0, agent.action_size)
-        agent.store_to_buffer(
-            state, action, np.random.rand() if reward is None else reward, next_state, done
-        )
+        agent.store_to_buffer(Experience(
+            state, action, np.random.rand() if reward is None else reward, next_state, done,
+            next_valid_actions=np.ones(agent.action_size, dtype=bool)
+        ))
 
 def test_agent_initialization(agent):
     assert isinstance(agent.model, nn.Module)
@@ -131,3 +132,29 @@ def test_weights_can_be_loaded_on_another_device(params_path, tmp_path, source, 
     loaded.load(tmp_path / "model.pth")
     assert loaded.model.fc.weight.device.type == destination
     assert th.equal(loaded.model.fc.weight.cpu(), trained.model.fc.weight.cpu())
+
+@pytest.mark.parametrize("epsilon", [0.0, 1.0])
+def test_only_valid_actions_are_chosen(agent, epsilon):
+    agent.epsilon = epsilon
+    with th.no_grad():
+        agent.model.fc.weight.zero_()
+        agent.model.fc.bias.copy_(th.tensor([9.0, 1.0, 2.0, 8.0]))
+    valid_actions = np.array([False, True, True, False])
+    chosen = {
+        int(agent.choose_action(np.zeros((1, 4, 4)), valid_actions=valid_actions)[0])
+        for _ in range(100)
+    }
+    assert chosen == ({2} if epsilon == 0.0 else {1, 2})
+
+@pytest.mark.parametrize("done, valid_actions, target", [
+    (False, [False, True, True, False], 3.0 + 0.99 * 2.0),
+    (True, [False] * 4, 3.0),
+])
+def test_target_ignores_the_actions_that_cannot_be_chosen(agent, done, valid_actions, target):
+    with th.no_grad():
+        agent.target_model.fc.weight.zero_()
+        agent.target_model.fc.bias.copy_(th.tensor([9.0, 1.0, 2.0, 8.0]))
+    state = np.zeros((1, 4, 4))
+    agent.store_to_buffer(Experience(state, 0, 3.0, state, done, np.array(valid_actions)))
+    _, targets = agent._compute_q_values(list(agent.replay_buffer))  # pylint: disable=protected-access
+    assert targets.tolist() == pytest.approx([target])

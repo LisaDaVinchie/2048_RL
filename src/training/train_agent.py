@@ -32,8 +32,7 @@ def parse_args(argv: Sequence[str] = None) -> argparse.Namespace:
 
 def build_trainer(params_path: Path) -> Trainer:
     """Build the model, the agent and the game described by the parameters file"""
-    params = read_json(params_path)
-    config = params["training"]
+    config = read_json(params_path)["training"]
 
     model = build_model(params_path, config["model_kind"])
     loss_function = build_loss(config["loss_kind"])
@@ -44,8 +43,7 @@ def build_trainer(params_path: Path) -> Trainer:
         agent              = agent,
         game_env           = Game2048Env(size=agent.grid_size),
         encode_function    = build_representation(config["representation_kind"], agent.n_channels),
-        print_every        = config["print_every"],
-        no_changes_penalty = params["rewards"]["no_changes_penalty"]
+        print_every        = config["print_every"]
     )
 
 def main(argv: Sequence[str] = None) -> None:
