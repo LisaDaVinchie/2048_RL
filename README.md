@@ -62,7 +62,7 @@ The virtual environment, `config/paths.json` and `data/runs/`, where your own tr
 | `Makefile` | Shortcuts for the scripts: `make train`, `make play`, `make plot` and `make test`; `make config` writes `config/paths.json`, and `make help` lists the targets |
 | `config/` | `params.json`, the parameters read by the training and by the trained agent. `make config` also writes `paths.json` here, which is git-ignored |
 | `src/` | The code, one package per concern: the scripts are in `training/` and `inference/`, the other packages are what they are built from |
-| `src/training/` | `train_agent.py` is the entry point of the training: `trainer.py` plays the episodes and makes the agent learn from them, `builders.py` builds the loss and the optimizer, `checkpoints.py` saves the weights, `results_writer.py` saves the results and `run_folder.py` names the files of a run. `plot_results.py` draws the plot, and on its own redraws that of the latest finished run |
+| `src/training/` | `train_agent.py` is the entry point of the training: `trainer.py` plays the episodes and makes the agent learn from them, `builders.py` builds the loss, the optimizer and the reward scale, `checkpoints.py` saves the weights, `results_writer.py` saves the results and `run_folder.py` names the files of a run. `plot_results.py` draws the plot, and on its own redraws that of the latest finished run |
 | `src/inference/` | `run_agent.py` is the entry point: it plays with trained weights and can compare them with random moves. `play.py` plays the games with any policy |
 | `src/inference/policies/` | The policies that choose a move, built by name in `factory.py`: the trained agent (`agent.py`) and random moves (`random.py`), both inheriting from `BasePolicy` (`base.py`) |
 | `src/agent/` | `dqn_agent.py`, the agent: choice of the moves, replay buffer and learning step. `epsilon_update.py` holds the strategies that decay its exploration rate and `device.py` chooses between the CPU and the GPU |
@@ -232,6 +232,13 @@ The `device` key of the `agent` section of `params.json` sets where the agent ru
 - `cuda`: the GPU, with an error if CUDA is not available.
 
 Without the key, the agent uses the CPU. The training prints the device it uses, and saved weights load on either device.
+
+The `reward_scale` key of the `training` section of `params.json` sets what the agent learns from as the reward of a move:
+
+- `none`: the points of the game;
+- `log2`, the value in the file: log2(1 + points).
+
+The scores recorded in the results are the points of the game with either value.
 
 ## Testing
 
