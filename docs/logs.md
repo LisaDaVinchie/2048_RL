@@ -29,6 +29,33 @@ named after the time it started. The plot was not saved automatically before. `m
 latest run again, in its folder. `paths.json` only holds `runs_folder`. The files of the previous
 runs stay where they are, and `make plot` does not read them.
 
+Useless moves are ruled out: the agent chooses only among the moves that change the grid
+(`Game2048Env.valid_actions`), when it explores, when it plays and in the target of the Q values.
+Before, their share grew during the training (from 15% to 26%): the agent repeated the same useless
+move until a random one changed the grid, which took longer as epsilon decreased. The penalty
+`no_changes_penalty` is removed, as it can no longer apply.
+
+Full trainings of 1000 episodes with the same parameters, one per version. The scores of the first
+one do not count the penalties:
+
+| Training | Useless moves | Mean score, first and last 200 episodes | Mean loss, first and last 200 episodes |
+| --- | --- | --- | --- |
+| Before (`results_0.txt`) | 31657 | 1158, 1260 | 210, 1210 |
+| After (`2026_12_27_101954`) | 0 | 1104, 1262 | 128, 1211 |
+
+Mean score over 300 games without exploration, all with the useless moves ruled out (± standard
+error):
+
+| Player | Score |
+| --- | --- |
+| Weights before | 1680 ± 46 |
+| Weights after | 1682 ± 43 |
+| `weights_171.pth` | 1711 ± 47 |
+| Random moves | 1111 ± 31 |
+
+The useless moves are gone, but the agent does not play better. The loss still grows during the
+training: this is the next thing to look into.
+
 ## 2026-12-26
 
 Refactor into packages: `model`, `training`, `inference`, with shared helpers in `utils`.
