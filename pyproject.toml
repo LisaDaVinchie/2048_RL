@@ -13,18 +13,18 @@ authors = [
 ]
 
 dependencies = [
-    "numpy",
+    "numpy>=2.2.6,<3",  # ranges: installed 2.5.5; newest for Python 3.10 is 2.2.6
     "torch",
     "torchvision",
-    "matplotlib",
-    "notebook"
+    "matplotlib>=3.10.9,<4",  # ranges: installed 3.11.2; newest for Python 3.10 is 3.10.9
+    "notebook>=7.6.5,<8"  # ranges: installed 7.6.5
 ]
 
 [project.optional-dependencies]
 dev = [
-    "pylint",
-    "pytest",
-    "pipdeptree"
+    "pylint>=4.1.4,<5",  # ranges: installed 4.1.4
+    "pytest>=9.2.0,<10",  # ranges: installed 9.2.0
+    "pipdeptree>=4.2.5,<5"  # ranges: installed 4.2.16; newest for Python 3.10 is 4.2.5
 ]
 
 all = ["2048-rl[dev]"]

@@ -19,7 +19,10 @@ No full training has been run on the GPU yet.
 
 `requirements.txt` is removed: `pyproject.toml` is the only list of dependencies, and the CI installs
 the project from it, with the CPU build of PyTorch. The old file pinned `torch==2.2.2`, too old for
-RTX 50 cards. Versions are no longer pinned, so a new install gets the latest ones.
+RTX 50 cards. `pyproject.toml` gives a version range to
+every package except `torch` and `torchvision`, whose build depends on the machine. The tests pass on
+Python 3.10 with the lowest versions allowed, and on 3.11 and 3.14 (the tests that need a GPU ran on
+3.14 only).
 
 ## 2026-12-26
 
