@@ -13,7 +13,7 @@ from utils.read_results import read_data
 from utils.training_history import TrainingHistory
 
 def plot_history(history: TrainingHistory, figure_path: Path) -> None:
-    """Save a figure with scores, maximum values, epsilon and ratio of useless moves"""
+    """Save a figure with scores, maximum values, epsilon and loss"""
     fig, axs = plt.subplots(2, 2, figsize=(10, 10), sharex=True)
 
     axs[0, 0].plot(history.final_scores)
@@ -31,9 +31,8 @@ def plot_history(history: TrainingHistory, figure_path: Path) -> None:
     axs[1, 0].set_xlabel("Episode")
     axs[1, 0].set_ylabel("Value")
 
-    useless_moves = np.array(history.useless_moves)
-    axs[1, 1].plot(useless_moves / (np.array(history.valid_moves) + useless_moves))
-    axs[1, 1].set_title("Useless Moves")
+    axs[1, 1].plot(history.loss)
+    axs[1, 1].set_title("Loss")
     axs[1, 1].set_xlabel("Episode")
     axs[1, 1].set_ylabel("Value")
 

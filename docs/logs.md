@@ -56,6 +56,9 @@ error):
 The useless moves are gone, but the agent does not play better. The loss still grows during the
 training: this is the next thing to look into.
 
+The plot of a training shows the loss instead of the useless moves, which are now always 0.
+`results.txt` gives the time taken as HH:MM:SS; the files of the previous runs keep the seconds.
+
 ## 2026-12-26
 
 Refactor into packages: `model`, `training`, `inference`, with shared helpers in `utils`.

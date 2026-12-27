@@ -11,7 +11,7 @@ from game.env import Game2048Env
 from model.factory import build_model
 from training.builders import build_loss, build_optimizer
 from training.plot_results import plot_history
-from training.results_writer import write_results
+from training.results_writer import format_duration, write_results
 from training.run_folder import RunFolder
 from training.trainer import Trainer
 from utils.import_params_json import read_json
@@ -70,7 +70,7 @@ def main(argv: Sequence[str] = None) -> None:
     plot_history(history, run.figure)
     print(f"Plot saved to {run.figure}\n", flush=True)
 
-    print(f"Training completed in {(elapsed_time / 60):.4f} minutes\n\n", flush=True)
+    print(f"Training completed in {format_duration(elapsed_time)}\n\n", flush=True)
 
 if __name__ == '__main__':
     main()
