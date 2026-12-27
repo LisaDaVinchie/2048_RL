@@ -17,6 +17,10 @@ Laptop):
 
 No full training has been run on the GPU yet.
 
+`requirements.txt` is removed: `pyproject.toml` is the only list of dependencies, and the CI installs
+the project from it, with the CPU build of PyTorch. The old file pinned `torch==2.2.2`, too old for
+RTX 50 cards. Versions are no longer pinned, so a new install gets the latest ones.
+
 ## 2026-12-26
 
 Refactor into packages: `model`, `training`, `inference`, with shared helpers in `utils`.

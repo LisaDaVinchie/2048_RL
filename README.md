@@ -9,8 +9,9 @@ Reinforcement learning final project: a small code used to train a reinforcement
 - [Repository layout](#repository-layout)
   - [Package dependencies](#package-dependencies)
 - [Installation](#installation)
-  - [1. Install the required packages](#1-install-the-required-packages)
-  - [2. Install pytest](#2-install-pytest)
+  - [1. Create a virtual environment (optional)](#1-create-a-virtual-environment-optional)
+  - [2. Install PyTorch](#2-install-pytorch)
+  - [3. Install the project](#3-install-the-project)
 - [Quickstart](#quickstart)
 - [Configuration](#configuration)
 - [Testing](#testing)
@@ -31,7 +32,6 @@ The project covers three tasks:
 ```text
 2048_RL/
 ├── pyproject.toml               # package metadata, dependencies, pytest / pylint config
-├── requirements.txt             # pinned versions of every package, installed by the CI
 ├── Makefile                     # `make train|play|plot|test`
 ├── config/                      # parameters of the agent, the models and the training
 ├── src/                         # the code; run as `python -m <package>.<script>`
@@ -128,20 +128,47 @@ flowchart TB
 
 Tested by the CI on **Python 3.11**. Run these commands from the repository root.
 
-### 1. Install the required packages
+### 1. Create a virtual environment (optional)
 
-The packages are listed in `requirements.txt`:
+Create a virtual environment, then activate it:
 
 ```bash
-pip install -r requirements.txt
+python -m venv venv
+source venv/bin/activate
 ```
 
-### 2. Install pytest
+### 2. Install PyTorch
 
-Running the tests also needs pytest, which is not listed in `requirements.txt` (it is in the `dev` extra of `pyproject.toml`):
+Install the build that matches your machine before the project.
+
+For an NVIDIA GPU, this is the build used on the development machine (RTX 5070):
 
 ```bash
-pip install pytest
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu132
+```
+
+For other CUDA versions, see [PyTorch's installation page](https://pytorch.org/get-started/locally/).
+
+For CPU only:
+
+```bash
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+```
+
+### 3. Install the project
+
+Install the project with its `dev` extra, which adds pytest, pylint and pipdeptree:
+
+```bash
+pip install -e ".[dev]"
+```
+
+To only train and play, `pip install -e .` is enough.
+
+Check that PyTorch sees the GPU; it prints `True` if it does:
+
+```bash
+python -c "import torch; print(torch.cuda.is_available())"
 ```
 
 ## Quickstart
