@@ -9,7 +9,7 @@ from typing import Sequence
 from agent.dqn_agent import DQNAgent
 from game.env import Game2048Env
 from model.factory import build_model
-from training.builders import build_loss, build_optimizer
+from training.builders import build_loss, build_optimizer, build_reward_scale
 from training.checkpoints import Checkpointer
 from training.plot_results import plot_history
 from training.results_writer import format_duration, write_results
@@ -44,7 +44,8 @@ def build_trainer(params_path: Path) -> Trainer:
         agent              = agent,
         game_env           = Game2048Env(size=agent.grid_size),
         encode_function    = build_representation(config["representation_kind"], agent.n_channels),
-        print_every        = config["print_every"]
+        print_every        = config["print_every"],
+        scale_reward       = build_reward_scale(config["reward_scale"])
     )
 
 def main(argv: Sequence[str] = None) -> None:

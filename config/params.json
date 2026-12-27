@@ -25,10 +25,12 @@
         "optimizer_kind": "adam",
         "loss_kind": "mse",
         "representation_kind": "one_hot",
+        "reward_scale": "log2",
         "_possible_models": ["cnn", "linear", "large_cnn"],
         "_possible_losses": ["mse", "huber"],
         "_possible_optimizers": ["adam", "sgd", "rmsprop"],
-        "_possible_representation_kinds": ["raw", "log2", "one_hot"]
+        "_possible_representation_kinds": ["raw", "log2", "one_hot"],
+        "_possible_reward_scales": ["none", "log2"]
     },
     "Large_CNN": {
         "middle_channels": [512, 512, 512, 256],

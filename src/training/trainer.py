@@ -28,12 +28,15 @@ class Trainer:
             game_env: Game2048Env,
             encode_function: Callable[[np.ndarray], np.ndarray],
             *,
-            print_every: int = 10
+            print_every: int = 10,
+            scale_reward: Callable[[float], float] = lambda reward: reward
         ):
         self.agent = agent
         self.game_env = game_env
         self.encode_function = encode_function
         self.print_every = print_every
+        # Only for what the agent learns from: the scores recorded are the ones of the game
+        self.scale_reward = scale_reward
 
     def train(self, n_episodes: int, checkpointer: Checkpointer = None) -> TrainingHistory:
         """Train the agent for the given number of episodes, saving its weights if there is
@@ -89,7 +92,8 @@ class Trainer:
             encoded_next_state = self.encode_function(next_state)
             valid_actions = self.game_env.valid_actions(next_state)
             self.agent.store_to_buffer(Experience(
-                encoded_state, action, reward, encoded_next_state, done, valid_actions
+                encoded_state, action, self.scale_reward(reward), encoded_next_state, done,
+                valid_actions
             ))
 
             stats.max_value = max(stats.max_value, np.max(next_state))

@@ -28,6 +28,7 @@ PARAMS = {
         "optimizer_kind": "adam",
         "loss_kind": "mse",
         "representation_kind": "one_hot",
+        "reward_scale": "none",
     },
     "CNN_model": {
         "middle_channels": [8, 8, 8, 16],

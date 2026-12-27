@@ -3,7 +3,7 @@
 import pytest
 import torch as th
 
-from training.builders import build_loss, build_optimizer
+from training.builders import build_loss, build_optimizer, build_reward_scale
 
 @pytest.mark.parametrize("kind, expected", [("mse", th.nn.MSELoss), ("huber", th.nn.SmoothL1Loss)])
 def test_build_loss(kind, expected):
@@ -22,3 +22,12 @@ def test_unknown_kinds_are_rejected():
         build_loss("unknown")
     with pytest.raises(ValueError):
         build_optimizer(0.01, "unknown", th.nn.Linear(2, 2))
+
+@pytest.mark.parametrize("kind, scaled", [("none", [0, 4, 1023]), ("log2", [0, 2.3219, 10])])
+def test_reward_scale(kind, scaled):
+    scale_reward = build_reward_scale(kind)
+    assert [scale_reward(reward) for reward in (0, 4, 1023)] == pytest.approx(scaled, abs=1e-4)
+
+def test_unknown_reward_scale_is_rejected():
+    with pytest.raises(ValueError):
+        build_reward_scale("unknown")

@@ -41,3 +41,10 @@ def test_train_records_every_episode(trainer):
 def test_loss_is_nan_until_the_buffer_holds_a_batch(trainer):
     trainer.agent.batch_size = 10 ** 6
     assert np.isnan(trainer.train(1).loss).all()
+
+def test_reward_scale_applies_to_the_experiences_only(trainer):
+    trainer.scale_reward = lambda reward: reward + 0.5
+    stats = trainer.play_episode()
+    rewards = [experience.reward for experience in trainer.agent.replay_buffer]
+    assert all(reward % 1 == 0.5 for reward in rewards)
+    assert sum(rewards) - 0.5 * len(rewards) == stats.total_reward
