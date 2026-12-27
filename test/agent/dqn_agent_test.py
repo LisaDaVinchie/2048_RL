@@ -36,15 +36,18 @@ class DummyModel(nn.Module):
         """Return the Q values of a batch of grids"""
         return self.fc(x.view(-1, 16))
 
-@pytest.fixture(name="agent")
-def fixture_agent(write_params):
-    """Agent with a dummy model"""
+needs_gpu = pytest.mark.skipif(not th.cuda.is_available(), reason="there is no GPU")
+
+@pytest.fixture(name="agent", params=["cpu", pytest.param("cuda", marks=needs_gpu)])
+def fixture_agent(write_params, request):
+    """Agent with a dummy model, on each available device"""
     model = DummyModel()
     return DQNAgent(
         params_path=write_params({"agent": AGENT_PARAMS}),
         model=model,
         loss_function=nn.MSELoss(),
-        optimizer=optim.Adam(model.parameters())
+        optimizer=optim.Adam(model.parameters()),
+        device=request.param
     )
 
 def fill_buffer(agent, n_experiences, done=False, reward=None):
@@ -111,3 +114,20 @@ def test_save_and_load(agent, tmp_path):
     agent.load(tmp_path / "model.pth")
     assert th.equal(agent.model.fc.weight, saved_weights)
     assert th.equal(agent.target_model.fc.weight, saved_weights)
+
+def test_models_are_on_the_device_of_the_agent(agent):
+    for model in (agent.model, agent.target_model):
+        assert model.fc.weight.device.type == agent.device.type
+
+def test_device_is_the_cpu_by_default(params_path):
+    assert DQNAgent(params_path, DummyModel()).device == th.device("cpu")
+
+@needs_gpu
+@pytest.mark.parametrize("source, destination", [("cuda", "cpu"), ("cpu", "cuda")])
+def test_weights_can_be_loaded_on_another_device(params_path, tmp_path, source, destination):
+    trained = DQNAgent(params_path, DummyModel(), device=source)
+    trained.save(tmp_path / "model.pth")
+    loaded = DQNAgent(params_path, DummyModel(), device=destination)
+    loaded.load(tmp_path / "model.pth")
+    assert loaded.model.fc.weight.device.type == destination
+    assert th.equal(loaded.model.fc.weight.cpu(), trained.model.fc.weight.cpu())

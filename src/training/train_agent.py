@@ -54,7 +54,7 @@ def main(argv: Sequence[str] = None) -> None:
 
     trainer = build_trainer(args.params)
 
-    print("Training the agent\n", flush=True)
+    print(f"Training the agent on {trainer.agent.device}\n", flush=True)
     history = trainer.train(params["training"]["n_episodes"])
     elapsed_time = time() - start_time
 

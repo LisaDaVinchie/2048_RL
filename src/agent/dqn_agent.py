@@ -10,6 +10,7 @@ import torch as th
 from torch import nn
 
 from utils.import_params_json import load_config, resolve
+from agent.device import resolve_device
 from agent.epsilon_update import ExponentialDecay, MultiplicativeDecay
 
 # Every hyperparameter can be overridden by an argument and is kept as an attribute:
@@ -28,8 +29,13 @@ class DQNAgent:  # pylint: disable=too-many-instance-attributes
                  batch_size: int = None, target_update_freq: int = None,
                  learn_iterations: int = None, explore_for: int = None,
                  steps_ahead: int = None, n_channels: int = None,
-                 epsilon_decay_kind: str = None, tau: float = None):
-        """Initialise the agent with the parameters"""
+                 epsilon_decay_kind: str = None, tau: float = None,
+                 device: str = None):
+        """Initialise the agent with the parameters.
+
+        The model is moved to the device in place, so an optimizer already built on
+        its parameters stays valid.
+        """
 
         params = load_config(params_path, ["agent"]).get("agent", {})
         self.grid_size = resolve(grid_size, params, "grid_size", 4)
@@ -49,6 +55,7 @@ class DQNAgent:  # pylint: disable=too-many-instance-attributes
         self.explore_for = resolve(explore_for, params, "explore_for", 500)
         self.steps_ahead = resolve(steps_ahead, params, "steps_ahead", 1)
         self.tau = resolve(tau, params, "tau", 0.001)
+        self.device = resolve_device(resolve(device, params, "device", "cpu"))
 
         if self.epsilon_decay_kind == "exponential":
             self.epsilon_update_class = ExponentialDecay(params_path)
@@ -60,7 +67,7 @@ class DQNAgent:  # pylint: disable=too-many-instance-attributes
         self.replay_buffer = deque(maxlen=self.buffer_maxlen)
         self.n_step_buffer = deque(maxlen=self.steps_ahead)
         self.state_size = self.grid_size * self.grid_size
-        self.model = model
+        self.model = model.to(self.device)
         self.target_model= self._clone_model(self.model)
         self.loss_function = loss_function
         self.optimizer = optimizer
@@ -84,11 +91,13 @@ class DQNAgent:  # pylint: disable=too-many-instance-attributes
         """Compute the Q values of the actions taken and their targets"""
         states, actions, rewards, next_states, dones = zip(*minibatch)
 
-        states = th.tensor(np.array(states), dtype=th.float32)
-        next_states = th.tensor(np.array(next_states), dtype=th.float32)
-        actions = th.LongTensor(actions)
-        rewards = th.FloatTensor(rewards)
-        non_terminal_mask = 1 - th.BoolTensor(dones).float()
+        states = th.tensor(np.array(states), dtype=th.float32, device=self.device)
+        next_states = th.tensor(
+            np.array(next_states), dtype=th.float32, device=self.device
+        )
+        actions = th.tensor(actions, dtype=th.int64, device=self.device)
+        rewards = th.tensor(rewards, dtype=th.float32, device=self.device)
+        non_terminal_mask = 1 - th.tensor(dones, dtype=th.float32, device=self.device)
 
         current_q_values = self.model(states).gather(1, actions.unsqueeze(1)).squeeze(1)
         # There are no future rewards after a terminal state
@@ -128,8 +137,9 @@ class DQNAgent:  # pylint: disable=too-many-instance-attributes
             is_exploration = True
         else:
             # Exploitation: return the action with the highest Q value
-            q_values = self.model(th.tensor(state, dtype=th.float32).unsqueeze(0))
-            action = np.argmax(q_values.detach().numpy())
+            state = th.tensor(state, dtype=th.float32, device=self.device)
+            q_values = self.model(state.unsqueeze(0))
+            action = np.argmax(q_values.detach().cpu().numpy())
             is_exploration = False
         return action, is_exploration
 
@@ -143,6 +153,6 @@ class DQNAgent:  # pylint: disable=too-many-instance-attributes
         th.save(self.model.state_dict(), path)
 
     def load(self, path: Path):
-        """Load the model weights"""
-        self.model.load_state_dict(th.load(path))
+        """Load the model weights, whichever device they were saved from"""
+        self.model.load_state_dict(th.load(path, map_location=self.device))
         self.target_model.load_state_dict(self.model.state_dict())

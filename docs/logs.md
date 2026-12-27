@@ -1,5 +1,22 @@
 # Log
 
+## 2026-12-27
+
+The agent can train on the GPU. `device` in the `agent` section of `params.json` is `auto` (the GPU
+if there is one, else the CPU), `cpu` or `cuda`; without it, the agent stays on the CPU. Weights can
+be loaded on a different device from the one they were saved from, so inference follows the same
+setting. The training prints the device it uses.
+
+Time per episode of the current `params.json` (average of 20 episodes, after 3 of warm-up; RTX 5070
+Laptop):
+
+| Device | Game | Training step |
+| --- | --- | --- |
+| CPU | 0.06 s | 8.26 s |
+| GPU | 0.02 s | 0.36 s |
+
+No full training has been run on the GPU yet.
+
 ## 2026-12-26
 
 Refactor into packages: `model`, `training`, `inference`, with shared helpers in `utils`.

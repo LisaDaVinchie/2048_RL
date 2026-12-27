@@ -1,5 +1,7 @@
 {
     "agent":{
+        "device": "auto",
+        "_possible_devices": ["auto", "cpu", "cuda"],
         "action_size": 4,
         "grid_size": 4,
         "n_channels": 12,
