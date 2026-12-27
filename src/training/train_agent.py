@@ -10,6 +10,7 @@ from agent.dqn_agent import DQNAgent
 from game.env import Game2048Env
 from model.factory import build_model
 from training.builders import build_loss, build_optimizer
+from training.checkpoints import Checkpointer
 from training.plot_results import plot_history
 from training.results_writer import format_duration, write_results
 from training.run_folder import RunFolder
@@ -47,7 +48,7 @@ def build_trainer(params_path: Path) -> Trainer:
     )
 
 def main(argv: Sequence[str] = None) -> None:
-    """Train the agent, then save the results, the weights and the plot in the folder of the run"""
+    """Train the agent, then save weights, results and plot in the folder of the run"""
     start_time = time()
     args = parse_args(argv)
     paths = read_json(args.paths)
@@ -55,16 +56,20 @@ def main(argv: Sequence[str] = None) -> None:
 
     trainer = build_trainer(args.params)
     run = RunFolder.create(paths["runs_folder"], datetime.now())
+    checkpointer = Checkpointer(
+        run.checkpoints, trainer.agent.save, params["training"]["checkpoint_every"]
+    )
 
     print(f"Training the agent on {trainer.agent.device}\n", flush=True)
-    history = trainer.train(params["training"]["n_episodes"])
+    history = trainer.train(params["training"]["n_episodes"], checkpointer)
     elapsed_time = time() - start_time
 
     write_results(run.results, history, params, elapsed_time)
     print(f"Final scores saved to {run.results}\n", flush=True)
 
-    trainer.agent.save(run.weights)
-    print(f"Model saved to {run.weights}\n", flush=True)
+    print(f"Checkpoints saved to {run.checkpoints}", flush=True)
+    print(f"Best score: {checkpointer.best_score}, at episode {checkpointer.best_episode}\n",
+          flush=True)
 
     # Last, so that a problem with the plot cannot lose the training
     plot_history(history, run.figure)

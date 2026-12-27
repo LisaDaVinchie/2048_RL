@@ -20,11 +20,16 @@ def fixture_paths_file(tmp_path):
     path.write_text(json.dumps({"runs_folder": str(tmp_path / "runs")}), encoding="utf-8")
     return path
 
-def test_training_saves_results_weights_and_plot(params_path, paths_file, tmp_path):
+def test_training_saves_results_checkpoints_and_plot(params_path, paths_file, tmp_path):
     train_agent.main(["--params", str(params_path), "--paths", str(paths_file)])
     run = RunFolder.latest(tmp_path / "runs")
     assert len(read_data(run.results).final_scores) == 2
-    train_agent.build_trainer(params_path).agent.load(run.weights)
+    checkpoints = {path.name: path for path in run.checkpoints.iterdir()}
+    assert set(checkpoints) == {
+        "episode_0001.pth", "episode_0002.pth", "last.pth", "best.pth"
+    }
+    for path in checkpoints.values():
+        train_agent.build_trainer(params_path).agent.load(path)
     assert run.figure.stat().st_size > 0
 
     run.figure.unlink()

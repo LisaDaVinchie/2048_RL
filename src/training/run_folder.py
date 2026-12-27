@@ -27,9 +27,9 @@ class RunFolder:
         return self.path / "results.txt"
 
     @property
-    def weights(self) -> Path:
-        """Weights of the trained model"""
-        return self.path / "weights.pth"
+    def checkpoints(self) -> Path:
+        """Folder of the weights saved during the training"""
+        return self.path / "checkpoints"
 
     @property
     def figure(self) -> Path:

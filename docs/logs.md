@@ -59,6 +59,10 @@ training: this is the next thing to look into.
 The plot of a training shows the loss instead of the useless moves, which are now always 0.
 `results.txt` gives the time taken as HH:MM:SS; the files of the previous runs keep the seconds.
 
+The weights of a run are in its `checkpoints/` folder, instead of `weights.pth`: one file every
+`checkpoint_every` episodes (`training` section of `params.json`), `last.pth` and `best.pth`, the
+weights that played the training game with the highest score.
+
 ## 2026-12-26
 
 Refactor into packages: `model`, `training`, `inference`, with shared helpers in `utils`.

@@ -18,7 +18,7 @@ def test_folder_is_named_after_the_start(tmp_path):
     run = RunFolder.create(tmp_path / "runs", START)
     assert run.path == tmp_path / "runs/2026_12_27_090503"
     assert run.path.is_dir()
-    assert {run.results.parent, run.weights.parent, run.figure.parent} == {run.path}
+    assert {run.results.parent, run.checkpoints.parent, run.figure.parent} == {run.path}
 
 def test_existing_run_is_not_reused(tmp_path):
     RunFolder.create(tmp_path, START)

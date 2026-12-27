@@ -23,6 +23,7 @@ PARAMS = {
         "n_episodes": 2,
         "learning_rate": 0.001,
         "print_every": 1,
+        "checkpoint_every": 1,
         "model_kind": "cnn",
         "optimizer_kind": "adam",
         "loss_kind": "mse",

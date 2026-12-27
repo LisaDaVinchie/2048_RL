@@ -20,6 +20,7 @@
         "n_episodes": 1000,
         "learning_rate": 0.00005,
         "print_every": 10,
+        "checkpoint_every": 100,
         "model_kind": "cnn",
         "optimizer_kind": "adam",
         "loss_kind": "mse",

@@ -7,6 +7,7 @@ import numpy as np
 
 from agent.dqn_agent import DQNAgent, Experience
 from game.env import Game2048Env
+from training.checkpoints import Checkpointer
 from utils.training_history import TrainingHistory
 
 @dataclass
@@ -34,8 +35,9 @@ class Trainer:
         self.encode_function = encode_function
         self.print_every = print_every
 
-    def train(self, n_episodes: int) -> TrainingHistory:
-        """Train the agent for the given number of episodes"""
+    def train(self, n_episodes: int, checkpointer: Checkpointer = None) -> TrainingHistory:
+        """Train the agent for the given number of episodes, saving its weights if there is
+        a checkpointer"""
         history = TrainingHistory()
 
         for episode in range(n_episodes):
@@ -45,11 +47,18 @@ class Trainer:
 
             self.agent.loss = None
             stats = self.play_episode()
+            if checkpointer is not None:
+                checkpointer.after_game(episode + 1, stats.total_reward)
             self.agent.train_step(episode)
+            if checkpointer is not None:
+                checkpointer.after_learning(episode + 1)
             self._record(history, stats)
 
             if is_print_episode:
                 self._print_averages(history)
+
+        if checkpointer is not None:
+            checkpointer.save_last()
 
         return history
 
