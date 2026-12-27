@@ -15,6 +15,7 @@ CLAUDE.md
 config/paths.json
 
 # Exclude results files
+data/runs/
 data/*.txt
 data/weights/*
 !data/results_171.txt

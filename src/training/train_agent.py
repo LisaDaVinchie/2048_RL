@@ -1,6 +1,7 @@
 """Train the agent: python -m training.train_agent --params <json> --paths <json>"""
 
 import argparse
+from datetime import datetime
 from pathlib import Path
 from time import time
 from typing import Sequence
@@ -9,7 +10,9 @@ from agent.dqn_agent import DQNAgent
 from game.env import Game2048Env
 from model.factory import build_model
 from training.builders import build_loss, build_optimizer
+from training.plot_results import plot_history
 from training.results_writer import write_results
+from training.run_folder import RunFolder
 from training.trainer import Trainer
 from utils.import_params_json import read_json
 from utils.representations import build_representation
@@ -46,23 +49,28 @@ def build_trainer(params_path: Path) -> Trainer:
     )
 
 def main(argv: Sequence[str] = None) -> None:
-    """Train the agent, then save its weights and the results"""
+    """Train the agent, then save the results, the weights and the plot in the folder of the run"""
     start_time = time()
     args = parse_args(argv)
     paths = read_json(args.paths)
     params = read_json(args.params)
 
     trainer = build_trainer(args.params)
+    run = RunFolder.create(paths["runs_folder"], datetime.now())
 
     print(f"Training the agent on {trainer.agent.device}\n", flush=True)
     history = trainer.train(params["training"]["n_episodes"])
     elapsed_time = time() - start_time
 
-    write_results(paths["final_result_path"], history, params, elapsed_time)
-    print(f"Final scores saved to {paths['final_result_path']}\n", flush=True)
+    write_results(run.results, history, params, elapsed_time)
+    print(f"Final scores saved to {run.results}\n", flush=True)
 
-    trainer.agent.save(paths["weights_file_path"])
-    print("Model saved\n", flush=True)
+    trainer.agent.save(run.weights)
+    print(f"Model saved to {run.weights}\n", flush=True)
+
+    # Last, so that a problem with the plot cannot lose the training
+    plot_history(history, run.figure)
+    print(f"Plot saved to {run.figure}\n", flush=True)
 
     print(f"Training completed in {(elapsed_time / 60):.4f} minutes\n\n", flush=True)
 

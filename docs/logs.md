@@ -24,6 +24,11 @@ every package except `torch` and `torchvision`, whose build depends on the machi
 Python 3.10 with the lowest versions allowed, and on 3.11 and 3.14 (the tests that need a GPU ran on
 3.14 only).
 
+Each training saves its results, weights and plot in its own folder, `data/runs/YYYY_MM_DD_HHMMSS`,
+named after the time it started. The plot was not saved automatically before. `make plot` plots the
+latest run again, in its folder. `paths.json` only holds `runs_folder`. The files of the previous
+runs stay where they are, and `make plot` does not read them.
+
 ## 2026-12-26
 
 Refactor into packages: `model`, `training`, `inference`, with shared helpers in `utils`.

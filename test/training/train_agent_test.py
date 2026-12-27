@@ -8,6 +8,7 @@ import pytest
 from inference.policies.agent import AgentPolicy
 from model.factory import build_model
 from training import plot_results, train_agent
+from training.run_folder import RunFolder
 from utils.read_results import read_data
 
 from ..conftest import PARAMS
@@ -16,24 +17,19 @@ from ..conftest import PARAMS
 def fixture_paths_file(tmp_path):
     """File with the paths written by `make config`"""
     path = tmp_path / "paths.json"
-    path.write_text(json.dumps({
-        "final_result_path": str(tmp_path / "results_0.txt"),
-        "weights_file_path": str(tmp_path / "weights_0.pth"),
-        "final_result_basename": str(tmp_path / "results"),
-        "result_file_ext": ".txt",
-        "figure_basename": str(tmp_path / "figure"),
-        "figure_ext": ".png",
-    }), encoding="utf-8")
+    path.write_text(json.dumps({"runs_folder": str(tmp_path / "runs")}), encoding="utf-8")
     return path
 
-def test_train_then_plot(params_path, paths_file, tmp_path):
+def test_training_saves_results_weights_and_plot(params_path, paths_file, tmp_path):
     train_agent.main(["--params", str(params_path), "--paths", str(paths_file)])
-    assert len(read_data(tmp_path / "results_0.txt").final_scores) == 2
-    agent = train_agent.build_trainer(params_path).agent
-    agent.load(tmp_path / "weights_0.pth")
+    run = RunFolder.latest(tmp_path / "runs")
+    assert len(read_data(run.results).final_scores) == 2
+    train_agent.build_trainer(params_path).agent.load(run.weights)
+    assert run.figure.stat().st_size > 0
 
+    run.figure.unlink()
     plot_results.main(["--paths", str(paths_file)])
-    assert (tmp_path / "figure_0.png").stat().st_size > 0
+    assert run.figure.stat().st_size > 0
 
 @pytest.mark.parametrize("model_kind", ["cnn", "large_cnn", "linear"])
 @pytest.mark.parametrize("representation_kind", ["raw", "log2", "one_hot"])

@@ -7,8 +7,9 @@ from typing import Sequence
 import matplotlib.pyplot as plt
 import numpy as np
 
+from training.run_folder import RunFolder
 from utils.import_params_json import read_json
-from utils.read_results import find_latest_file, read_data
+from utils.read_results import read_data
 from utils.training_history import TrainingHistory
 
 def plot_history(history: TrainingHistory, figure_path: Path) -> None:
@@ -41,7 +42,7 @@ def plot_history(history: TrainingHistory, figure_path: Path) -> None:
     plt.close(fig)
 
 def main(argv: Sequence[str] = None) -> None:
-    """Plot the results file with the highest index"""
+    """Plot the most recent run, in its own folder"""
     parser = argparse.ArgumentParser(description="Plot the results")
     parser.add_argument(
         '--paths', type = Path, required=True,
@@ -49,13 +50,10 @@ def main(argv: Sequence[str] = None) -> None:
     )
     paths = read_json(parser.parse_args(argv).paths)
 
-    basename = Path(paths["final_result_basename"])
-    file_path, index = find_latest_file(basename, paths["result_file_ext"])
-    if file_path is None:
-        raise FileNotFoundError(f"No results found at {basename}_*{paths['result_file_ext']}")
-
-    print(f"Reading data from: {file_path}")
-    plot_history(read_data(file_path), f"{paths['figure_basename']}_{index}{paths['figure_ext']}")
+    run = RunFolder.latest(paths["runs_folder"])
+    print(f"Reading data from: {run.results}")
+    plot_history(read_data(run.results), run.figure)
+    print(f"Plot saved to {run.figure}")
 
 if __name__ == '__main__':
     main()

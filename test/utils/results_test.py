@@ -3,7 +3,7 @@
 import math
 
 from training.results_writer import write_results
-from utils.read_results import find_latest_file, read_data
+from utils.read_results import read_data
 from utils.training_history import TrainingHistory
 
 from ..conftest import REPO_ROOT
@@ -24,11 +24,3 @@ def test_missing_losses_are_nan(tmp_path):
 def test_reads_the_published_results():
     history = read_data(REPO_ROOT / "data/results_171.txt")
     assert all(len(values) == 1000 for values in vars(history).values())
-
-def test_find_latest_file_compares_numbers(tmp_path):
-    for name in ("results_2.txt", "results_10.txt", "results_x.txt", "results_11.csv"):
-        (tmp_path / name).touch()
-    assert find_latest_file(tmp_path / "results") == (tmp_path / "results_10.txt", 10)
-
-def test_find_latest_file_without_files(tmp_path):
-    assert find_latest_file(tmp_path / "results") == (None, -1)
