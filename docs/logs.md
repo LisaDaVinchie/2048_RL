@@ -63,6 +63,26 @@ The weights of a run are in its `checkpoints/` folder, instead of `weights.pth`:
 `checkpoint_every` episodes (`training` section of `params.json`), `last.pth` and `best.pth`, the
 weights that played the training game with the highest score.
 
+The agent can learn from log-scaled rewards: `reward_scale` in the `training` section of
+`params.json` is `log2` (log2(1 + points)) or `none`. The recorded scores are always the points of
+the game. Full trainings of 1000 episodes, one per value, the other parameters being the same:
+
+| | `none` (`2026_12_27_101954`) | `log2` (`2026_12_27_200853`) |
+| --- | --- | --- |
+| Mean training score, last 200 episodes | 1262 ± 45 | 1314 ± 45 |
+| Mean score without exploration, 900 games, final weights | 1622 ± 25 | 1644 ± 24 |
+| Mean loss, first and last 200 episodes | 128, 1211 | 0.86, 19.65 |
+| Predicted value / real discounted return, 100 games | 1.12 | 0.93 |
+| Error of the predicted values / mean real return | 0.59 | 0.46 |
+| Correlation of predicted and real values | 0.13 | 0.29 |
+
+- The predicted values are better, but the agent does not play measurably better.
+- The loss still grows. The values are not clearly overestimated.
+- `best.pth` of the `log2` run (episode 635) scores 1495 ± 24, less than its last weights: the
+  highest score of a single game does not select the best weights.
+- The checkpoints of the `log2` run score 1550 ± 42 after 100 episodes, 1640 ± 46 after 300, and
+  1683 to 1690 (± 49) from 500 to 900 (300 games each): the agent stops improving early.
+
 ## 2026-12-26
 
 Refactor into packages: `model`, `training`, `inference`, with shared helpers in `utils`.
